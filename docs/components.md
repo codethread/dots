@@ -16,7 +16,7 @@ Dots converges an Apple Silicon Mac from a durable checkout: registered jobs emb
 
 Mise owns declarative state; [setup](../boot/setup.sh) prepares dependencies that native resources cannot. The root [`mise.toml`](../mise.toml) keeps tasks, shared settings, and bootstrap hooks. The checkout discovers [packages](../.mise/conf.d/packages.toml), [repositories](../.mise/conf.d/repos.toml), [dotfiles](../.mise/conf.d/dotfiles.toml), and [macOS preferences and LaunchAgents](../.mise/conf.d/macos.toml) in [`.mise/conf.d/`](../.mise/conf.d/), alongside links that expose tools before global links exist.
 
-[Dev services](../.mise/conf.d/services.dev.toml) load only on `dev`. The [Botlake UI definition](../.mise/conf.d/botlake-ui.dev.toml) also loads on `work` through a [sibling symlink](../.mise/conf.d/botlake-ui.work.toml).
+[Dev services](../.mise/conf.d/services.dev.toml) and the [Paseo daemon](../.mise/conf.d/paseo.dev.toml) load only on `dev`. The [Botlake UI definition](../.mise/conf.d/botlake-ui.dev.toml) also loads on `work` through a [sibling symlink](../.mise/conf.d/botlake-ui.work.toml).
 
 Preserve the dependency order: PAM safety and Ruby before packages; remaining tools before repositories; repository builds, links, and daemon registration before dotfiles and LaunchAgents. Moving preparation to the final bootstrap task is too late. Failed phases leave earlier changes applied.
 
@@ -41,6 +41,6 @@ Pitchfork owns daemon supervision; launchd starts its single durable supervisor.
 
 Homebrew owns the Botlake CLI binaries; the `botlake-supervisor` mise daemon uses their stable opt path. Do not also enable its Homebrew service. Source checkouts do not install global CLIs during bootstrap; each lake retains its own Core and extensions. See [Botlake operations](botlake.md) for upgrades, restart impact, and lake recovery.
 
-Login shells rebuild the [baseline environment](../config/env/base.sh); non-login children preserve the active project environment. Tmux imports that baseline through `config/env/emit.sh --tmux`, not interactive startup. The `botlake-supervisor` and `codex-usage` daemons source it directly, so lakes, their agents and usage refreshes inherit it.
+Login shells rebuild the [baseline environment](../config/env/base.sh); non-login children preserve the active project environment. Tmux imports that baseline through `config/env/emit.sh --tmux`, not interactive startup. The `botlake-supervisor`, `paseo` and `codex-usage` daemons source it directly, so lakes, agents and usage refreshes inherit it. See [Paseo operations](paseo.md) for handover and restarts.
 
 [Theme](../oven/bin/theme.ts) applies locally before forwarding explicit mode/family to a selected host; the receiver never forwards. Failures retain local changes, so retry an explicit mode, not `toggle`. Rex is never auto-started and shares no sessions with tmux. Rex palettes follow customized Kitty palettes; preserve their [Rose Pine](../config/rex/themes/LICENSE-rose-pine) and [TokyoNight](../config/rex/themes/LICENSE-tokyonight) licenses.
