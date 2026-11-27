@@ -62,8 +62,9 @@ _dots_piw() {
     '--dry-run[print the pi command instead of running it]'
 }
 
-# Options come from `cl --help`, which appends claude's; values listed here
-# add argument completion on top.
+# Options come from `cl --help`, which appends Claude's help. Ignore bracketed
+# [-file] shorthand in descriptions and specify the real --system-prompt:
+# _arguments otherwise mistakes the shorthand for its first definition.
 _dots_cl() {
   local -a styles=(default explanatory learning ${CLAUDE_CONFIG_DIR:-$HOME/.claude}/output-styles/*.md(N:t:r))
   local -a models=(sonnet opus haiku fable)
@@ -76,7 +77,8 @@ _dots_cl() {
     '--settings=[session settings]:settings:_files -g "*.json"' \
     '*--mcp=[MCP server to load]:mcp:(figma context7)' \
     '--add-dir=[extra directory]:directory:_directories' \
-    -- '*:prompt: '
+    '--system-prompt=[use a custom system prompt]:prompt:' \
+    -- -i '(*\[-file\]*)'
 }
 
 _dots_codex() {
