@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "cleanupPeriodDays": 999,
+  "env": {
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_FEEDBACK_COMMAND": "1",
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+    "MANPAGER": "cat",
+    "TMPDIR": "/tmp/claude"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeGitInstructions": false,
+  "permissions": {
+    "allow": [
+      "Bash",
+      "Edit(.claude/**)",
+      "Read(//tmp/claude/**)",
+      "Edit(//tmp/claude/**)",
+      "WebFetch",
+      "WebSearch",
+      "Skill",
+      "mcp__context7__*"
+    ],
+    "deny": [
+      "Agent(Plan)",
+      "Agent(statusline-setup)",
+      "AskUserQuestion",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "DesignSync",
+      "EnterPlanMode",
+      "EnterWorktree",
+      "ExitPlanMode",
+      "ExitWorktree",
+      "LSP",
+      "NotebookEdit",
+      "ScheduleWakeup",
+      "ShareOnboardingGuide",
+      "WaitForMcpServers",
+      "Workflow",
+      "ReportFindings",
+      "Read(**/*.key)",
+      "Read(~/*.key)",
+      "Read(**/*.pem)",
+      "Read(~/*.pem)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/.git/hooks/**)",
+      "Read(**/id_rsa*)",
+      "Read(**/secrets/**)",
+      "Read(**/.netrc)",
+      "Read(~/.netrc)"
+    ],
+    "defaultMode": "acceptEdits",
+    "additionalDirectories": [
+      "~/.local",
+      "~/.claude",
+      "~/dev"
+    ]
+  },
+  "enabledMcpjsonServers": [],
+  "syncClaudeAiSkills": false,
+  "skillOverrides": {
+    "autofix-pr": "off",
+    "batch": "off",
+    "claude-api": "off",
+    "code-review": "off",
+    "deep-research": "off",
+    "fewer-permission-prompts": "off",
+    "init": "off",
+    "loop": "off",
+    "plan": "off"
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | xargs git add -N 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "disableWorkflows": true,
+  "respondToBashCommands": false,
+  "statusLine": {
+    "type": "command",
+    "command": "cc-statusline",
+    "padding": 0,
+    "refreshInterval": 2
+  },
+  "enabledPlugins": {
+    "botlake-identity@botlake": true,
+    "botlake-mail@botlake": true,
+    "harness@agents": true
+  },
+  "extraKnownMarketplaces": {
+    "botlake": {
+      "source": {
+        "source": "directory",
+        "path": "@HOME@/dev/projects/botlake/out/plugins"
+      }
+    },
+    "agents": {
+      "source": {
+        "source": "directory",
+        "path": "@HOME@/dev/projects/agents"
+      }
+    }
+  },
+  "outputStyle": "Proactive",
+  "spinnerTipsEnabled": false,
+  "ultracode": false,
+  "fastMode": false,
+  "promptSuggestionEnabled": false,
+  "autoMemoryEnabled": false,
+  "skipDangerousModePermissionPrompt": true,
+  "disableAutoMode": "disable",
+  "theme": "auto",
+  "editorMode": "vim",
+  "preferredNotifChannel": "notifications_disabled",
+  "autoCompactEnabled": true,
+  "autoScrollEnabled": true,
+  "fileCheckpointingEnabled": false,
+  "showTurnDuration": true,
+  "terminalProgressBarEnabled": true,
+  "effortLevel": "high",
+  "idleCompaction": false,
+  "modelSettings": {
+    "claude-fable-5-2": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    }
+  },
+  "tui": "fullscreen",
+  "feedbackSurveyRate": 0,
+  "awaySummaryEnabled": false
+}

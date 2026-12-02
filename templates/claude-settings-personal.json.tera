@@ -1,0 +1,3 @@
+{#- Personal config (~/.config/claude): the shared base without the work overlay.
+   See templates/claude-settings.json.tera for the work render; keep the render line in step. -#}
+{{- exec(command="printf '%s' " ~ (read_file(path="../../templates/claude-settings.base.json") | quote) ~ " | /opt/homebrew/bin/jq -Se --arg home " ~ (env.HOME | quote) ~ " --arg shell " ~ (exec(command="command -v bash") | quote) ~ " --slurpfile overlay /dev/null " ~ (read_file(path="../../templates/claude-settings.jq") | quote)) }}

@@ -19,6 +19,14 @@ mode = "symlink-each"
 manifest = "git"
 exclude = ["**/_?*/**", ".gitignore", "README.md", "settings.json", "settings.local.json", "skills", "CLAUDE.md"]
 
+# Personal Claude config dir (cl outside ~/pb): same files as ~/.claude.
+[dotfile_groups.claude-personal]
+root = "../../claude"
+target = "~/.config/claude"
+mode = "symlink-each"
+manifest = "git"
+exclude = ["**/_?*/**", ".gitignore", "README.md", "settings.json", "settings.local.json", "skills", "CLAUDE.md"]
+
 [dotfile_groups.pi]
 root = "../../pi"
 target = "~/.pi"
@@ -27,6 +35,10 @@ manifest = "git"
 exclude = ["**/_?*/**", ".gitignore", "README.md"]
 
 [dotfiles."~/.claude/skills"]
+source = "../../home/.agents/skills"
+mode = "symlink-each"
+
+[dotfiles."~/.config/claude/skills"]
 source = "../../home/.agents/skills"
 mode = "symlink-each"
 
@@ -46,6 +58,10 @@ mode = "symlink"
 
 [dotfiles."~/.claude/settings.json"]
 source = "../../templates/claude-settings.json.tera"
+mode = "template"
+
+[dotfiles."~/.config/claude/settings.json"]
+source = "../../templates/claude-settings-personal.json.tera"
 mode = "template"
 
 # Own only source keys; preserve Codex's machine-local settings and state.

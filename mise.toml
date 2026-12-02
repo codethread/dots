@@ -87,6 +87,9 @@ mise dot apply \
   "$HOME/.pi" \
   "$HOME/.claude/skills" \
   "$HOME/.claude/CLAUDE.md" \
+  "$HOME/.config/claude" \
+  "$HOME/.config/claude/skills" \
+  "$HOME/.config/claude/CLAUDE.md" \
   "$HOME/.config/codex/AGENTS.md" \
   "$HOME/.pi/agent/APPEND_SYSTEM.md" \
   "$HOME/.local/bin/pi" \
@@ -167,6 +170,10 @@ run = '"{{ config_root }}/home/.local/bin/mise-llm" update'
 
 # These templates read the shared agent instructions relative to this file.
 [dotfiles."~/.claude/CLAUDE.md"]
+source = "templates/agents/claude.md.tera"
+mode = "template"
+
+[dotfiles."~/.config/claude/CLAUDE.md"]
 source = "templates/agents/claude.md.tera"
 mode = "template"
 

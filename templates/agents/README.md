@@ -4,7 +4,7 @@ Mise renders each harness template with `common.md`, then writes the complete gl
 
 | Template         | Destination                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------- |
-| `claude.md.tera` | `~/.claude/CLAUDE.md`                                                              |
+| `claude.md.tera` | `~/.claude/CLAUDE.md` and `~/.config/claude/CLAUDE.md`                             |
 | `codex.md.tera`  | `$CODEX_HOME/AGENTS.md` (currently `~/.config/codex/AGENTS.md`)                    |
 | `pi.md.tera`     | `$PI_CODING_AGENT_DIR/APPEND_SYSTEM.md` (currently `~/.pi/agent/APPEND_SYSTEM.md`) |
 
