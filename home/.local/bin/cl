@@ -5,7 +5,8 @@
 # Defaults: skip permission prompts, `pairing` output style for interactive
 # sessions, no MCP servers unless chosen with --mcp (--strict-mcp-config),
 # claude.ai connectors off (shared settings.json), Artifact and agent tools off
-# (both are one-way, so cl sets them per session), and an appended forge prompt.
+# (both are one-way, so cl sets them per session), an appended forge prompt, and
+# the personal config dir (--mine) outside ~/pb.
 # Other arguments pass to `claude`.
 
 set -euo pipefail
@@ -25,6 +26,8 @@ cl options:
       --artifact              enable the Artifact tool (default: off)
       --agent-tool            enable the Agent and ListAgents tools (default: off)
   -m, --mine                  use the personal config dir ~/.config/claude
+                              (default outside ~/pb; botlake agents follow their
+                              lake, nested sessions their parent)
       --output-style <style>  session output style (default: pairing, unless --print)
       --thinking <level>      set Claude's effort (low, medium, high, xhigh, max)
       --settings <json|file>  session settings, merged with cl's own
@@ -43,6 +46,20 @@ known_mcp() {
         *) return 1 ;;
     esac
 }
+
+# Config dir: work (the default ~/.claude) under ~/pb, personal (--mine) elsewhere.
+# Botlake children run with the supervisor's env, so they follow their owning
+# lake (BL_WORKSPACE), not cwd. Nested sessions (CLAUDECODE) keep the parent's
+# choice: CLAUDE_CONFIG_DIR is inherited, and unset means work. Otherwise an
+# explicit CLAUDE_CONFIG_DIR wins, then cwd decides. Runs before subcommand
+# passthrough so `cl auth` agrees; -m still overrides below.
+under_pb() { case $1/ in "$HOME/pb/"*) return 0 ;; *) return 1 ;; esac; }
+if [[ -n ${BL_WORKSPACE:-} ]]; then
+    if under_pb "$BL_WORKSPACE"; then unset CLAUDE_CONFIG_DIR
+    else export CLAUDE_CONFIG_DIR="$HOME/.config/claude"; fi
+elif [[ -z ${CLAUDECODE:-}${CLAUDE_CONFIG_DIR:-} ]] && ! under_pb "$PWD"; then
+    export CLAUDE_CONFIG_DIR="$HOME/.config/claude"
+fi
 
 case ${1:-} in
     agents|attach|auth|auto-mode|doctor|gateway|import|install|logs|mcp|plugin|plugins|purge|respawn|rm|setup-token|stop|kill|ultrareview|update|upgrade)
