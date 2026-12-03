@@ -23,7 +23,7 @@
 		"zod": "^4.6.7"
 	},
 	"overrides": {
-		"@botlake/core": "0.7.4"
+		"@botlake/core": "0.7.5"
 	},
 	"packageManager": "bun@1.4.4"
 }
