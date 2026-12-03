@@ -48,6 +48,7 @@ known_mcp() {
 }
 
 # Config dir: work (the default ~/.claude) under ~/pb, personal (--mine) elsewhere.
+# Off the work profile, config/env/base.sh already exports the personal dir.
 # Botlake children run with the supervisor's env, so they follow their owning
 # lake (BL_WORKSPACE), not cwd. Nested sessions (CLAUDECODE) keep the parent's
 # choice: CLAUDE_CONFIG_DIR is inherited, and unset means work. Otherwise an

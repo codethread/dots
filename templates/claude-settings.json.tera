@@ -10,4 +10,4 @@
    in tmux (the reason the variable was set). Restore it if the Rex test fails or tmux regresses. -#}
 {%- set overlay = env.HOME ~ "/.config/claude/settings-overlay.json" -%}
 {%- if overlay is not file -%}{%- set overlay = "/dev/null" -%}{%- endif -%}
-{{- exec(command="printf '%s' " ~ (read_file(path="../../templates/claude-settings.base.json") | quote) ~ " | /opt/homebrew/bin/jq -Se --arg home " ~ (env.HOME | quote) ~ " --arg shell " ~ (exec(command="command -v bash") | quote) ~ " --slurpfile overlay " ~ (overlay | quote) ~ " " ~ (read_file(path="../../templates/claude-settings.jq") | quote)) }}
+{{- exec(command="printf '%s' " ~ (read_file(path="../../templates/claude-settings.base.json") | quote) ~ " | /opt/homebrew/bin/jq -Se --arg home " ~ (env.HOME | quote) ~ " --arg config_dir '~/.claude' --arg shell " ~ (exec(command="command -v bash") | quote) ~ " --slurpfile overlay " ~ (overlay | quote) ~ " " ~ (read_file(path="../../templates/claude-settings.jq") | quote)) }}

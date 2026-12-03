@@ -4,7 +4,7 @@ Mise renders each harness template with `common.md`, then writes the complete gl
 
 | Template         | Destination                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------- |
-| `claude.md.tera` | `~/.claude/CLAUDE.md` and `~/.config/claude/CLAUDE.md`                             |
+| `claude.md.tera` | `~/.config/claude/CLAUDE.md`, plus `~/.claude/CLAUDE.md` on `work`                 |
 | `codex.md.tera`  | `$CODEX_HOME/AGENTS.md` (currently `~/.config/codex/AGENTS.md`)                    |
 | `pi.md.tera`     | `$PI_CODING_AGENT_DIR/APPEND_SYSTEM.md` (currently `~/.pi/agent/APPEND_SYSTEM.md`) |
 
@@ -23,7 +23,7 @@ This applies the repository's symlinks and renders the three global instruction 
 Preview only the generated instruction changes:
 
 ```sh
-mise dot diff "$HOME/.claude/CLAUDE.md" "$HOME/.config/codex/AGENTS.md" "$HOME/.pi/agent/APPEND_SYSTEM.md"
+mise dot diff "$HOME/.config/claude/CLAUDE.md" "$HOME/.config/codex/AGENTS.md" "$HOME/.pi/agent/APPEND_SYSTEM.md"
 ```
 
 Mise owns the generated files; edit these templates rather than the outputs. Pi's Nunjucks file continues deploying through the Pi symlink group. Start a new harness session or reload Pi to load changed instructions.

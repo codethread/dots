@@ -6,3 +6,9 @@
 # ordered bootstrap, including service preparation before its LaunchAgents.
 [bootstrap.hooks]
 final = 'DOTFILES="{{ config_root }}" "{{ config_root }}/boot/workfiles.sh" git.perkbox.io adam.hall/workfiles "{{ env.HOME }}/pb/adam.hall/workfiles"'
+
+# Work keeps the ~/.claude config dir for cl under ~/pb; see .mise/conf.d/dotfiles.work.toml.
+# Declared beside mise.toml so the template's relative read_file paths still resolve.
+[dotfiles."~/.claude/CLAUDE.md"]
+source = "templates/agents/claude.md.tera"
+mode = "template"

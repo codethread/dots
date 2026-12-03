@@ -79,14 +79,17 @@ run = "bun install --frozen-lockfile"
 
 [tasks.link]
 description = "Apply repository-managed symlinks and global agent instructions"
+# ~/.claude is declared only on work (mise.work.toml, dotfiles.work.toml).
 run = '''
+set --
+if [ "$MISE_ENV" = work ]; then
+  set -- "$HOME/.claude" "$HOME/.claude/skills" "$HOME/.claude/CLAUDE.md"
+fi
 mise dot apply \
   "$HOME" \
   "$HOME/.config" \
-  "$HOME/.claude" \
   "$HOME/.pi" \
-  "$HOME/.claude/skills" \
-  "$HOME/.claude/CLAUDE.md" \
+  "$@" \
   "$HOME/.config/claude" \
   "$HOME/.config/claude/skills" \
   "$HOME/.config/claude/CLAUDE.md" \
@@ -169,10 +172,6 @@ env.DOTFILES = "{{ config_root }}"
 run = '"{{ config_root }}/home/.local/bin/mise-llm" update'
 
 # These templates read the shared agent instructions relative to this file.
-[dotfiles."~/.claude/CLAUDE.md"]
-source = "templates/agents/claude.md.tera"
-mode = "template"
-
 [dotfiles."~/.config/claude/CLAUDE.md"]
 source = "templates/agents/claude.md.tera"
 mode = "template"

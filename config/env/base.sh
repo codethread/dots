@@ -123,6 +123,11 @@ CLAUDE_CODE_DISABLE_CRON="${CLAUDE_CODE_DISABLE_CRON:-1}"
 CLAUDE_CODE_DISABLE_1M_CONTEXT="${CLAUDE_CODE_DISABLE_1M_CONTEXT:-0}"
 CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS="${CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS:-1}"
 CLAUDE_CODE_DISABLE_BUNDLED_SKILLS="${CLAUDE_CODE_DISABLE_BUNDLED_SKILLS:-1}"
+# Off work, ~/.config/claude is the only Claude config dir, even for launchers that bypass cl
+# (Paseo). Work leaves it unset so cl can choose ~/.claude under ~/pb.
+if [ "$MISE_ENV" != work ]; then
+  CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.config/claude}"
+fi
 
 # Darwin ---------------------------------------------------------------------
 

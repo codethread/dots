@@ -60,7 +60,7 @@
     "defaultMode": "acceptEdits",
     "additionalDirectories": [
       "~/.local",
-      "~/.claude",
+      "@CONFIG_DIR@",
       "~/dev"
     ]
   },
