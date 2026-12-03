@@ -19,6 +19,7 @@ pis() {
 cls() { BL_AUDIENCE=human cl --model sonnet "$@"; }
 clo() { BL_AUDIENCE=human cl --model opus "$@"; }
 clh() { BL_AUDIENCE=human cl --model haiku "$@"; }
+clf() { BL_AUDIENCE=human cl --model fable "$@"; }
 
 # Codex defaults use --config so an explicit --model can override them.
 coa() { BL_AUDIENCE=human co --config 'model="gpt-6.2-astra"' --thinking xhigh "$@"; }
