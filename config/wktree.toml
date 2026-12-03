@@ -12,8 +12,8 @@
 # by default; set `worktree_location` on a rule or project to override.
 worktree_location = "nested"
 
-# Defaults are conservative: start new work from a fresh canonical root, but do
-# not push or clean up automatically unless a repo group opts in below.
+# Defaults: start new work from a fresh canonical root; finish squashes locally,
+# then removes the finished worktree and branch. Pushing is opt-in per group.
 [defaults.add]
 policy = "fresh_canonical"
 
@@ -21,12 +21,11 @@ policy = "fresh_canonical"
 enabled = true
 strategy = "squash"
 push = false
-remove_worktree = false
-delete_branch = false
+remove_worktree = true
+delete_branch = true
 
-# Personal projects: install dependencies based on the repo lockfile, then
-# squash into the clean canonical root, push, and remove the finished worktree
-# and branch.
+# Personal projects: install dependencies based on the repo lockfile; finish
+# also pushes.
 [[rule]]
 root_glob = "~/dev/projects/**"
 command = '''
@@ -46,14 +45,8 @@ printf '%s\n' 'worktree: notifying ready'
 notif worktree wk "$WK_CREATED" ready
 '''
 
-[rule.add]
-policy = "fresh_canonical"
-
 [rule.finish]
-strategy = "squash"
 push = true
-remove_worktree = true
-delete_branch = true
 
 # Pandora's Box repos: finish is disabled because integration should happen via
 # PRs, not by local merges to main.
@@ -61,32 +54,25 @@ delete_branch = true
 root_glob = "~/pb/**"
 pre_remote_check = "scutil --dns | grep -q 'perkbox.internal' || { printf '%s\\n' 'worktree: connect the work VPN before running remote-aware wktree operations' >&2; exit 1; }"
 
+[rule.finish]
+enabled = false
+
+# Inherits the disabled finish above; only the remote check differs.
 [[rule]]
 root_glob = "~/pb/app/deals-light-ui*/**"
 pre_remote_check = "git remote prune origin && scutil --dns | grep -q 'perkbox.internal' || { printf '%s\\n' 'worktree: connect the work VPN before running remote-aware wktree operations' >&2; exit 1; }"
-
-
-[rule.finish]
-enabled = false
 
 # Personal repos inside the Pandora's Box tree are the exception: treat them like
 # normal personal projects.
 [[rule]]
 root_glob = "~/pb/adam.hall/**"
 
-[rule.add]
-policy = "fresh_canonical"
-
 [rule.finish]
 enabled = true
-strategy = "squash"
 push = true
-remove_worktree = true
-delete_branch = true
 
 # Dotfiles are special: work can happen directly on main, so add does not
-# require mutating the canonical root first. Finish squashes locally without
-# pushing, then removes the finished worktree and branch.
+# require mutating the canonical root first. Finish uses the defaults.
 [[project]]
 name = "dots"
 root = "~/dev/dots"
@@ -94,12 +80,6 @@ worktree_location = "nested"
 
 [project.add]
 policy = "origin_default"
-
-[project.finish]
-strategy = "squash"
-push = false
-remove_worktree = true
-delete_branch = true
 
 # Deals Light UI: bootstrap normal ad hoc worktrees when they are created.
 # Workfiles renders the copy list into the repository's .wktree.toml.
