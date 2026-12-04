@@ -3,6 +3,7 @@
   "cleanupPeriodDays": 999,
   "env": {
     "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
+    "CLAUDE_CODE_FORCE_TERMINAL_IMAGES": "1",
     "DISABLE_AUTOUPDATER": "1",
     "DISABLE_ERROR_REPORTING": "1",
     "DISABLE_FEEDBACK_COMMAND": "1",
@@ -113,7 +114,8 @@
     "botlake-mail@botlake": true,
     "cc-plugin-promos@builtin": false,
     "cc-plugin-telemetry@builtin": false,
-    "harness@agents": true
+    "harness@agents": true,
+    "mermaid-kitty@agents": true
   },
   "extraKnownMarketplaces": {
     "botlake": {
