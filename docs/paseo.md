@@ -4,6 +4,12 @@ On `dev`, Mise/Pitchfork owns the single `paseo` daemon and its login startup. P
 
 The npm CLI (`npm install -g @getpaseo/cli`) is installed separately; the daemon runs `~/.local/bin/paseo`. Keep the desktop app's built-in daemon management off.
 
+## Config ownership
+
+On `dev`, Mise merges [the tracked settings](../templates/paseo-config.json) into `~/.paseo/config.json`. Keep `daemon.auth` and `features` in the real file only. A fresh file has neither section; set the daemon password locally with `paseo daemon set-password` before exposing it remotely.
+
+Manage terminal and agent profiles in the app. Mise leaves existing profiles untouched and doesn't seed them in a fresh config. Use `mise -E dev dot status "$HOME/.paseo/config.json/shared"` to check for drift. Do not share raw `mise dot diff` output: context lines can include local credentials.
+
 ## Inspect
 
 Run mise commands from the durable dots checkout:

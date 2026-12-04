@@ -30,6 +30,7 @@ Settings have deliberately different ownership:
 
 - Claude renders [one base](../templates/claude-settings.base.json) into two whole owned files: [personal](../templates/claude-settings-personal.json.tera) `~/.config/claude/settings.json` on every profile, and [work](../templates/claude-settings.json.tera) `~/.claude/settings.json`, declared only on `work` for `cl` under `~/pb`. Off `work`, the [baseline environment](../config/env/base.sh) sets `CLAUDE_CONFIG_DIR` to `~/.config/claude`, so launchers that bypass `cl`, such as Paseo, share it and `~/.claude` is unused. Only work applies the Workfiles overlay, which overrides ordinary keys, but permission lists are unioned: overlays can add permissions, not revoke base permissions. Malformed overlays fail. Each config dir receives the `claude/` files, skills, and `CLAUDE.md`.
 - [Codex](../templates/codex-config.toml) merges owned keys, preserves target-only keys, and replaces arrays. Removing a source key does not delete the target key.
+- [Paseo](paseo.md#config-ownership) merges selected settings on `dev`; authentication, features, and terminal and agent profiles stay in the local file.
 
 ## Runtime owners
 

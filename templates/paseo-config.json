@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "daemon": {
+    "listen": "127.0.0.1:6767",
+    "hostnames": [
+      "cts-mac-mini.tailebc651.ts.net"
+    ],
+    "cors": {
+      "allowedOrigins": [
+        "https://app.paseo.sh"
+      ]
+    },
+    "relay": {
+      "enabled": false
+    }
+  },
+  "app": {
+    "baseUrl": "https://app.paseo.sh"
+  },
+  "pluginsEnabled": true,
+  "plugins": {
+    "botlake-identity": {
+      "source": "directory",
+      "path": "/Users/ct/dev/projects/botlake/plugins/paseo",
+      "enabled": true
+    },
+    "botlake-mail": {
+      "source": "directory",
+      "path": "/Users/ct/dev/projects/botlake/plugins/paseo-mail",
+      "enabled": true
+    }
+  },
+  "agents": {
+    "providers": {
+      "claude": {
+        "command": [
+          "/Users/ct/.local/bin/cl",
+          "--mine"
+        ]
+      },
+      "codex": {
+        "command": [
+          "/Users/ct/.local/bin/co"
+        ]
+      },
+      "pi": {
+        "command": [
+          "/Users/ct/.local/bin/piw"
+        ]
+      }
+    }
+  }
+}

@@ -7,3 +7,8 @@ run = '. "$HOME/dev/dots/config/env/base.sh" && export BL_AUDIENCE=human && exec
 ready_http = "http://127.0.0.1:6767/api/health"
 retry = true
 boot_start = true
+
+# Merge into the real config; leave authentication, features, and profiles unmanaged.
+[dotfiles."~/.paseo/config.json/shared"]
+source = "../../templates/paseo-config.json"
+merge = true
