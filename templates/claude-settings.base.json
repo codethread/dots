@@ -112,6 +112,8 @@
   "enabledPlugins": {
     "botlake-identity@botlake": true,
     "botlake-mail@botlake": true,
+    "cc-plugin-promos@builtin": false,
+    "cc-plugin-telemetry@builtin": false,
     "harness@agents": true
   },
   "extraKnownMarketplaces": {
