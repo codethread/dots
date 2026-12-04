@@ -26,6 +26,13 @@ status_line_use_colors = true
 [notice]
 hide_rate_limit_model_nudge = true
 
+[plugins."botlake-identity@botlake"]
+enabled = true
+
+# Keep the development marketplace without a second global Identity hook.
+[plugins."botlake-identity@botlake-local"]
+enabled = false
+
 [plugins."botlake-mail@botlake"]
 enabled = true
 
@@ -110,8 +117,9 @@ path = "~/.config/.codex/skills/.system/skill-installer/SKILL.md"
 enabled = false
 
 [marketplaces.botlake]
-source_type = "local"
-source = "/Users/adamhall/dev/projects/botlake/out/plugins"
+source_type = "git"
+source = "https://github.com/codethread/botlake.git"
+ref = "plugins-v0.3.0"
 
 [marketplaces.agents]
 source_type = "git"

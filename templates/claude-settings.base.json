@@ -117,8 +117,9 @@
   "extraKnownMarketplaces": {
     "botlake": {
       "source": {
-        "source": "directory",
-        "path": "@HOME@/dev/projects/botlake/out/plugins"
+        "source": "git",
+        "url": "https://github.com/codethread/botlake.git",
+        "ref": "plugins-v0.3.0"
       }
     },
     "agents": {

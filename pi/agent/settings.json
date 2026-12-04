@@ -23,12 +23,7 @@
     {
       "source": "../../dev/projects/agents"
     },
-    {
-      "source": "../../dev/projects/botlake/plugins/identity"
-    },
-    {
-      "source": "../../dev/projects/botlake/plugins/mail"
-    },
+    "git:github.com/codethread/botlake@plugins-v0.3.0",
     "npm:pi-nvim",
     "npm:@narumitw/pi-goal",
     "npm:@narumitw/pi-btw",
