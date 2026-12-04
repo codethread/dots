@@ -1,6 +1,6 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "lastChangelogVersion": "1.6.0",
+  "lastChangelogVersion": "1.7.0",
   "theme": "rose-pine-dawn/rose-pine-moon",
   "quietStartup": true,
   "showHardwareCursor": true,
@@ -37,7 +37,6 @@
   "tuiMode": "fullscreen",
   "steeringMode": "all",
   "followUpMode": "all",
-  "showCacheMissNotices": true,
   "defaultProjectTrust": "always",
   "doubleEscapeAction": "tree",
   "fullscreenScrollbar": "auto",
@@ -51,5 +50,11 @@
     "{\"source\":\"npm:@narumitw/pi-typesafe-compact\",\"scope\":\"user\"}": "0.1.3",
     "{\"source\":\"../../dev/projects/agents\",\"scope\":\"user\"}": "0.1.0",
     "{\"source\":\"..\",\"scope\":\"project\"}": "0.1.0"
+  },
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
   }
 }
