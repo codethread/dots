@@ -1,0 +1,7 @@
+# Also loaded by personal through rako.personal.toml.
+[vars]
+syncengine_watch_rako = "true"
+
+[bootstrap.repos]
+"~/sync/rako" = { url = "git@github.com:codethread/rako.git" }
+"~/dev/projects/rako-dev" = { url = "git@github.com:codethread/rako-dev.git" }

@@ -9,6 +9,7 @@ dotfiles.root = "."
 git_maintenance_repositories = ""
 botlake_ui_enabled = "false"
 claude_enable_notify = false
+syncengine_watch_rako = "false"
 syncengine_path = "{{ env.HOME }}/.local/bin:/opt/homebrew/opt/coreutils/libexec/gnubin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # Tapped cask metadata evaluation requires Ruby 3+.

@@ -82,7 +82,19 @@ mkdir -p "$directory"
 shopt -s nullglob
 for file in "$directory"/*; do
   logfile="$LOGDIR/${file##*/}.log"
-  gitwatch -r origin -R "$file" >"$logfile" 2>&1 &
+  case "${file##*/}" in
+    rako)
+      [ "{{ vars.syncengine_watch_rako }}" = true ] || continue
+      if [ -L "$file" ] || [ ! -d "$file/.git" ]; then
+        echo "Skipping Rako backup: $file must be a standalone clone" >&2
+        continue
+      fi
+      # Keep the GUI program file intact on divergence: never pull before push.
+      gitwatch -M -r origin "$file" >"$logfile" 2>&1 &
+      ;;
+    rako-dev) continue ;;
+    *) gitwatch -r origin -R "$file" >"$logfile" 2>&1 ;;
+  esac
   echo "Running syncengine on $file and logging to $logfile"
 done
 
