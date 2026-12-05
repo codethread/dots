@@ -1,0 +1,41 @@
+# One-shot reader; syncengine's Rako writer is enabled only on personal.
+[bootstrap.macos.launchd.agents.syncengine-rako-read]
+program = "/bin/sh"
+args = ["-eu", "-c", '''
+skip() { printf 'Skipping Rako refresh: %s\n' "$1" >&2; exit 0; }
+git() { /usr/bin/git -c core.hooksPath=/dev/null "$@"; }
+
+repo="$HOME/sync/rako"
+[ ! -L "$repo" ] && [ -d "$repo/.git" ] && [ ! -L "$repo/.git" ] || skip "not a standalone clone: $repo"
+cd "$repo"
+
+check_checkout() {
+  [ "$(git symbolic-ref --quiet HEAD)" = refs/heads/main ] || skip 'not on main'
+  upstream=$(git for-each-ref --format='%(upstream:remotename) %(upstream:remoteref)' refs/heads/main)
+  [ "$upstream" = 'origin refs/heads/main' ] || skip 'main does not track origin/main'
+  origin=$(git remote get-url origin)
+  [ "$origin" = "$1" ] || skip 'unexpected origin URL'
+  changes=$(git status --porcelain=v1 --untracked-files=all --ignore-submodules=none)
+  [ -z "$changes" ] || skip 'working tree is dirty'
+}
+
+check_checkout "$1"
+git fetch --no-tags --no-recurse-submodules origin refs/heads/main:refs/remotes/origin/main
+# Do not let edits made during the network call slip past the clean check.
+check_checkout "$1"
+head=$(git rev-parse --verify HEAD)
+tip=$(git rev-parse --verify refs/remotes/origin/main)
+[ "$head" != "$tip" ] || exit 0
+if git merge-base --is-ancestor "$head" "$tip"; then
+  git -c submodule.recurse=false merge --ff-only --no-autostash --no-overwrite-ignore "$tip"
+else
+  result=$?
+  [ "$result" -eq 1 ] || exit "$result"
+  skip 'main is ahead of or diverged from origin/main'
+fi
+''', "rako-reader", "git@github.com:codethread/rako.git"]
+run_at_load = true
+start_calendar_interval = [{ minute = 0 }, { minute = 30 }]
+environment = { HOME = "{{ env.HOME }}", PATH = "/usr/bin:/bin", GIT_TERMINAL_PROMPT = "0", GIT_SSH_COMMAND = "/usr/bin/ssh -o BatchMode=yes" }
+stdout_path = "~/.local/state/com.codethread.syncengine/rako-reader.log"
+stderr_path = "~/.local/state/com.codethread.syncengine/rako-reader.log"
