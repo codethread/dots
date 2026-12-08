@@ -48,6 +48,8 @@ Pitchfork owns daemon supervision; launchd starts its single durable supervisor.
 
 Use ordinary bootstrap to provision without updating existing backup clones. Do not use `mise bootstrap --update` or `mise bootstrap repos update` on the backup: those are manual repository updates, not the guarded reader.
 
+On `dev`, `mise run` also builds and restarts the Rako Rooms daemons defined by `rako-dev`. To run just this step from dots, use `mise -E dev run rako:deploy`. Tailscale must be running: the deployment serves HTTPS on tailnet port 4187 via the loopback backend on port 4188. The primary serves the LAN on port 4187 and is the only server that runs Auto and records events. Stop any old tmux-hosted Rooms servers before deploying.
+
 Homebrew owns the Botlake CLI binaries; the `botlake-supervisor` mise daemon uses their stable opt path. Do not also enable its Homebrew service. Source checkouts do not install global CLIs during bootstrap; each lake retains its own Core and extensions. See [Botlake operations](botlake.md) for upgrades, restart impact, and lake recovery.
 
 Login shells rebuild the [baseline environment](../config/env/base.sh); non-login children preserve the active project environment. Tmux imports that baseline through `config/env/emit.sh --tmux`, not interactive startup. The `botlake-supervisor`, `paseo` and `codex-usage` daemons source it directly, so lakes, agents and usage refreshes inherit it. See [Paseo operations](paseo.md) for handover and restarts.
