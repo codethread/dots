@@ -51,7 +51,6 @@
       "Read(~/*.pem)",
       "Read(**/.env)",
       "Read(**/.env.*)",
-      "Read(**/.git/hooks/**)",
       "Read(**/id_rsa*)",
       "Read(**/secrets/**)",
       "Read(**/.netrc)",

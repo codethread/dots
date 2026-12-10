@@ -540,4 +540,7 @@
   "gitTreeCompare.diffMode": "full",
   "chat.viewSessions.orientation": "stacked",
   "update.showReleaseNotes": false,
+  "obsidian-md-vsc.defaultVault": "vault",
+  "obsidian-md-vsc.defaultVaultPath": "/Users/ct/dev/projects/notes/vault",
+  "obsidian-md-vsc.defaultNote": "Home",
 }
