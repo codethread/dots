@@ -101,7 +101,6 @@ mise dot apply \
   "$HOME/.local/bin/bra" \
   "$HOME/.local/bin/cc-hook--context-injector" \
   "$HOME/.local/bin/cc-hook--npm-redirect" \
-  "$HOME/.local/bin/cc-statusline" \
   "$HOME/.local/bin/cindex" \
   "$HOME/.local/bin/ghub" \
   "$HOME/.local/bin/git-cleanup" \

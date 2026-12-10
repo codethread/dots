@@ -7,7 +7,6 @@ const commandNames = [
 	"bra",
 	"cc-hook--context-injector",
 	"cc-hook--npm-redirect",
-	"cc-statusline",
 	"cindex",
 	"ghub",
 	"git-cleanup",

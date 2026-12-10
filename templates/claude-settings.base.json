@@ -103,12 +103,6 @@
   },
   "disableWorkflows": true,
   "respondToBashCommands": false,
-  "statusLine": {
-    "type": "command",
-    "command": "cc-statusline",
-    "padding": 0,
-    "refreshInterval": 2
-  },
   "enabledPlugins": {
     "botlake-identity@botlake": true,
     "botlake-mail@botlake": true,
