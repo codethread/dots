@@ -12,6 +12,6 @@
 		"noEmit": true,
 		"types": ["bun"]
 	},
-	"include": [".botlake/**/*.ts", "scripts/**/*.ts", "tests/setup/**/*.ts"],
+	"include": [".botlake/**/*.ts", "scripts/**/*.ts", "tests/setup/**/*.ts", "tests/mods/**/*.ts"],
 	"exclude": ["node_modules", ".botlake/node_modules"]
 }

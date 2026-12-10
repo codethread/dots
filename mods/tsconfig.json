@@ -1,0 +1,19 @@
+{
+	// Claude mods run in the engine's own sandbox: no DOM, no Node, no Bun. The engine's
+	// declarations (vendored in types/) supply `claude-code` and the globals, so this
+	// deliberately differs from the root tsconfig.
+	"compilerOptions": {
+		"target": "ES2022",
+		"lib": ["ES2022"],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"strict": true,
+		"exactOptionalPropertyTypes": true,
+		"skipLibCheck": true,
+		"noEmit": true,
+		"types": []
+	},
+	"include": ["types/claude-code.d.ts", "*/hooks/**/*.ts"]
+}

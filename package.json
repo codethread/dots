@@ -11,7 +11,10 @@
 		"changelog": "bun run scripts/changelog.ts",
 		"changelog:generate": "bun run scripts/changelog.ts --write",
 		"changelog:check": "bun run scripts/changelog.ts --check",
-		"check:setup": "biome check .botlake scripts tests/setup package.json biome.json tsconfig.json changelog.json && tsc --noEmit && bun test tests/setup && bun run changelog:check"
+		"check:setup": "biome check .botlake scripts tests/setup package.json biome.json tsconfig.json changelog.json && tsc --noEmit && bun test tests/setup && bun run changelog:check",
+		"check:mods": "biome check mods tests/mods && tsc -p mods && tsc --noEmit && bun test tests/mods",
+		"fix:mods": "biome check --write mods tests/mods",
+		"mods:types": "cp mods/statusline/.claude-plugin/types/claude-code/index.d.ts mods/types/claude-code.d.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.3.15",

@@ -115,7 +115,8 @@
     "cc-plugin-promos@builtin": false,
     "cc-plugin-telemetry@builtin": false,
     "harness@agents": true,
-    "mermaid-kitty@agents": true
+    "mermaid-kitty@agents": true,
+    "statusline@dots": true
   },
   "extraKnownMarketplaces": {
     "botlake": {
@@ -129,6 +130,12 @@
       "source": {
         "source": "directory",
         "path": "@HOME@/dev/projects/agents"
+      }
+    },
+    "dots": {
+      "source": {
+        "source": "directory",
+        "path": "@HOME@/dev/dots/mods"
       }
     }
   },

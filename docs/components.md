@@ -32,6 +32,8 @@ Settings have deliberately different ownership:
 - [Codex](../templates/codex-config.toml) merges owned keys, preserves target-only keys, and replaces arrays. Removing a source key does not delete the target key.
 - [Paseo](paseo.md#config-ownership) merges selected settings on `dev`; authentication, features, and terminal and agent profiles stay in the local file.
 
+[Claude mods](../mods/README.md) are plugins of the folder marketplace `dots`, enabled by the same base settings and read in place from `~/dev/dots/mods`: edit, then `/reload-plugins`. The marketplace path is fixed to that checkout, as the `agents` marketplace's is to its own. They run in the engine's sandbox, so they are not Oven commands.
+
 ## Runtime owners
 
 Use [Oven](../oven/AGENTS.md) for dependencies, async behavior, shared logic, or tests; keep self-contained shell composition in [local helpers](../home/.local/bin/AGENTS.md).

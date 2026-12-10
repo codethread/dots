@@ -1,0 +1,5 @@
+{
+	"name": "statusline",
+	"version": "0.1.0",
+	"description": "Status line: dir, branch, model, context, cost, rate limits, last response time and Botlake identity"
+}

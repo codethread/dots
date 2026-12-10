@@ -19,6 +19,6 @@ dir = "{{ config_root }}/.."
 run = "bun install --frozen-lockfile"
 
 [tasks.verify]
-description = "Verify Oven and the root setup/lake package"
+description = "Verify Oven, the root setup/lake package, and Claude mods"
 depends = ["install"]
-run = "bun run verify && bun run --cwd .. check:setup"
+run = "bun run verify && bun run --cwd .. check:setup && bun run --cwd .. check:mods"

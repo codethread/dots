@@ -1,0 +1,12 @@
+{
+	"name": "dots",
+	"owner": {
+		"name": "codethread"
+	},
+	"plugins": [
+		{
+			"name": "statusline",
+			"source": "./statusline"
+		}
+	]
+}

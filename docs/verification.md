@@ -18,9 +18,23 @@ For Oven or root JavaScript workspace changes (including `.botlake/`, repository
 qlock exec --lock /tmp/agent-cpu.lock -w 180 -- mise run build
 ```
 
-This gate installs frozen dependencies, tests, typechecks, applies Oven fixes, and regenerates Oven documentation; review its diff. It also lints, formats-checks, typechecks, and tests root setup/lake code and checks generated changelog synchronization.
+This gate installs frozen dependencies, tests, typechecks, applies Oven fixes, and regenerates Oven documentation; review its diff. It also lints, formats-checks, typechecks, and tests root setup/lake code, checks generated changelog synchronization, and runs the Claude mods checks below.
 
 For focused setup/lake verification, run `bun run check:setup`. `mise run setup:repo` prepares a checkout without applying workstation configuration; the default `mise run` remains host convergence.
+
+## Claude mods
+
+For anything under `mods/` or `tests/mods/`:
+
+```sh
+qlock exec --lock /tmp/agent-cpu.lock -w 180 -- bun run check:mods
+claude plugin validate mods
+claude plugin validate mods/statusline
+```
+
+`check:mods` lints and format-checks with Biome, typechecks `mods/` against the vendored engine declarations under its own `tsconfig.json`, typechecks the root, and runs the unit tests of the pure formatting. The Oven gate runs it too. `claude plugin validate` reads the manifest and module as the engine will; it also lists directory-submission gaps (README, license, icon), which a local marketplace ignores.
+
+Not covered: the hooks against a live session (git, filesystem and Botlake lookups, redraw triggers) and how the line paints in a terminal. Use `/reload-plugins` in a session and look at the line. After a Claude Code update, see [Types](../mods/README.md#types) for refreshing the declarations.
 
 ## Neovim
 
