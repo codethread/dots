@@ -105,6 +105,10 @@ function M.toggle_linewrap()
 	end
 end
 
+function M.toggle_conceal()
+	vim.wo.conceallevel = vim.wo.conceallevel == 0 and 3 or 0
+end
+
 function M.toggle_diagnostics()
 	local state = vim.b.ct_diagnostics_off or true
 	if state then
