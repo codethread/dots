@@ -23,7 +23,7 @@
     {
       "source": "../../dev/projects/agents"
     },
-    "git:github.com/codethread/botlake@plugins-v0.3.0",
+    "git:github.com/codethread/botlake@plugins-v0.3.2",
     "npm:pi-nvim",
     "npm:@narumitw/pi-goal",
     "npm:@narumitw/pi-btw",
