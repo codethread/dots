@@ -130,8 +130,15 @@ eval "$(starship init zsh)"
 eval "$(fzf --zsh)"
 # Atuin loads after fzf so its history widget owns Ctrl-R.
 eval "$(atuin init zsh)"
-# Embedded completion for both CLIs; bl discovers lake commands at Tab time.
-eval "$(botlake completions zsh)"
+# Each CLI prints its own completion script; bl discovers lake commands at Tab time.
+# Before 0.4.0, `botlake completions zsh` covered both.
+if _botlake_completions="$(botlake --completions zsh 2>/dev/null)"; then
+  eval "$_botlake_completions"
+  eval "$(bl --completions zsh)"
+else
+  eval "$(botlake completions zsh)"
+fi
+unset _botlake_completions
 eval "$(wktree completions zsh)"
 # The standalone mise install supplies completions through its CLI.
 eval "$(mise completion zsh)"
