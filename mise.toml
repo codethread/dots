@@ -71,7 +71,7 @@ run = "mise bootstrap --yes"
 [tasks.update]
 description = "Update repositories and apply full workstation setup"
 depends = ["install"]
-run = "mise bootstrap --update"
+run = "mise bootstrap --yes --update"
 
 [tasks.install]
 description = "Install locked repository workspace dependencies"
