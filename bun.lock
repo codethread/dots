@@ -17,19 +17,19 @@
     ".botlake": {
       "name": "dots-lake",
       "dependencies": {
-        "@botlake/core": "0.7.7",
-        "@botlake/extension-agents": "0.7.7",
-        "@botlake/extension-batteries": "0.7.7",
-        "@botlake/extension-ct-config": "0.7.7",
-        "@botlake/extension-flags": "0.7.7",
-        "@botlake/extension-identity": "0.7.7",
-        "@botlake/extension-mail": "0.7.7",
-        "@botlake/extension-mail-agents": "0.7.7",
-        "@botlake/extension-mail-identity": "0.7.7",
-        "@botlake/extension-references": "0.7.7",
-        "@botlake/extension-work": "0.7.7",
-        "@botlake/extension-work-agents": "0.7.7",
-        "@botlake/native-session": "0.7.7",
+        "@botlake/core": "0.8.0",
+        "@botlake/extension-agents": "0.8.0",
+        "@botlake/extension-batteries": "0.8.0",
+        "@botlake/extension-ct-config": "0.8.0",
+        "@botlake/extension-flags": "0.8.0",
+        "@botlake/extension-identity": "0.8.0",
+        "@botlake/extension-mail": "0.8.0",
+        "@botlake/extension-mail-agents": "0.8.0",
+        "@botlake/extension-mail-identity": "0.8.0",
+        "@botlake/extension-references": "0.8.0",
+        "@botlake/extension-work": "0.8.0",
+        "@botlake/extension-work-agents": "0.8.0",
+        "@botlake/native-session": "0.8.0",
       },
     },
     "oven": {
@@ -49,7 +49,7 @@
     },
   },
   "overrides": {
-    "@botlake/core": "0.7.7",
+    "@botlake/core": "0.8.0",
   },
   "packages": {
     "@biomejs/biome": ["@biomejs/biome@2.3.15", "", { "optionalDependencies": { "@biomejs/cli-darwin-arm64": "2.3.15", "@biomejs/cli-darwin-x64": "2.3.15", "@biomejs/cli-linux-arm64": "2.3.15", "@biomejs/cli-linux-arm64-musl": "2.3.15", "@biomejs/cli-linux-x64": "2.3.15", "@biomejs/cli-linux-x64-musl": "2.3.15", "@biomejs/cli-win32-arm64": "2.3.15", "@biomejs/cli-win32-x64": "2.3.15" }, "bin": { "biome": "bin/biome" } }, "sha512-u+jlPBAU2B45LDkjjNNYpc1PvqrM/co4loNommS9/sl9oSxsAQKsNZejYuUztvToB5oXi1tN/e62iNd6ESiY3g=="],
@@ -70,35 +70,35 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.3.15", "", { "os": "win32", "cpu": "x64" }, "sha512-kDZr/hgg+igo5Emi0LcjlgfkoGZtgIpJKhnvKTRmMBv6FF/3SDyEV4khBwqNebZIyMZTzvpca9sQNSXJ39pI2A=="],
 
-    "@botlake/core": ["@botlake/core@0.7.7", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "dependency-graph": "^1.0.0", "fast-json-stable-stringify": "^2.1.0", "ts-pattern": "^5.9.2", "zod": "^4.6.7" } }, "sha512-2RrpsIMVM42/ZlWa6J4IAh7Fq8BL+VU9F1jti56mANLbG3klXQJH+77uiHasC/9Cj80Cni8mMr1fSUXRG5CevA=="],
+    "@botlake/core": ["@botlake/core@0.8.0", "", { "dependencies": { "@standard-schema/spec": "^1.1.0", "dependency-graph": "^1.0.0", "fast-json-stable-stringify": "^2.1.0", "ts-pattern": "^5.9.2", "zod": "^4.6.7" } }, "sha512-21ZbmiVl6ecOZOvivuRxZNe30DnJmOell85CEwttF1qO1haNKul3UL2BV51Sq6KnAHFvBXgnUKg4NnP5jbaB+Q=="],
 
-    "@botlake/extension-agents": ["@botlake/extension-agents@0.7.7", "", { "dependencies": { "@botlake/extension-references": "^0.7.7", "@botlake/native-session": "^0.7.7", "ts-pattern": "^5.9.2", "xstate": "5.33.3", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7", "@botlake/extension-flags": "^0.7.7", "@botlake/extension-identity": "^0.7.7" } }, "sha512-TgajoXhRtCeBEjY83DUMejrKWjFdJQCdN5Td13VU6lsddK3yby82Y149r9c9YI/tWA/dR9c6J+M0JsM9rj20Cg=="],
+    "@botlake/extension-agents": ["@botlake/extension-agents@0.8.0", "", { "dependencies": { "@botlake/extension-references": "^0.8.0", "@botlake/native-session": "^0.8.0", "ts-pattern": "^5.9.2", "xstate": "5.33.3", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0", "@botlake/extension-flags": "^0.8.0", "@botlake/extension-identity": "^0.8.0" } }, "sha512-zo4TaPaE0//beHSl66B1ZsU2cCPhv7WnkDnnUGYKSZcoVF5WsyzRxiWLTLelv4oMwlEVBhZkqF3j8R8r7KV57w=="],
 
-    "@botlake/extension-batteries": ["@botlake/extension-batteries@0.7.7", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7" } }, "sha512-5YrfOt5A44biCjyPo1AUSM+oj4dh32ijRJFvu09bIfd0elyxroKGqg3boA+y6R4fSqFPEM8S6cM3EwlKzVz7Nw=="],
+    "@botlake/extension-batteries": ["@botlake/extension-batteries@0.8.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0" } }, "sha512-vundpAmdv66kZssp86bkoaImAwDZYwJLePns9mCPWzCCpg/umDSl9NfQ2tsyvxiPSMAjOAYmwIbETUDsUyQuUg=="],
 
-    "@botlake/extension-ct-config": ["@botlake/extension-ct-config@0.7.7", "", { "dependencies": { "@botlake/extension-ui": "^0.1.5", "@botlake/extension-work-auto-bot": "^0.7.7", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7", "@botlake/extension-agents": "^0.7.7", "@botlake/extension-flags": "^0.7.7", "@botlake/extension-identity": "^0.7.7", "@botlake/extension-mail": "^0.7.7", "@botlake/extension-mail-agents": "^0.7.7", "@botlake/extension-mail-identity": "^0.7.7", "@botlake/extension-references": "^0.7.7", "@botlake/extension-work": "^0.7.7", "@botlake/extension-work-agents": "^0.7.7" } }, "sha512-6mbp3qvJ0kQ8JmLIVX0u+wiBlkutLDmhpRX8SnvOljDLd3l6IBFtftMmzwcbljNkAwQYe8C/6sneFYmuaYpPUg=="],
+    "@botlake/extension-ct-config": ["@botlake/extension-ct-config@0.8.0", "", { "dependencies": { "@botlake/extension-ui": "^0.1.5", "@botlake/extension-work-auto-bot": "^0.8.0", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0", "@botlake/extension-agents": "^0.8.0", "@botlake/extension-flags": "^0.8.0", "@botlake/extension-identity": "^0.8.0", "@botlake/extension-mail": "^0.8.0", "@botlake/extension-mail-agents": "^0.8.0", "@botlake/extension-mail-identity": "^0.8.0", "@botlake/extension-references": "^0.8.0", "@botlake/extension-work": "^0.8.0", "@botlake/extension-work-agents": "^0.8.0" } }, "sha512-1Rgeaqaa6B3+WbjKbuHQnV0PaVYxsRmRwAwRCSak35BLKAKbSzdw6J5oKqZERxbTaWzjAOQa/KuOz0qyoOf8aA=="],
 
-    "@botlake/extension-flags": ["@botlake/extension-flags@0.7.7", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7" } }, "sha512-l4N8/pS5XVieMwH7XCQlGw0co+akAdlqlbhsbCtCeceJ16maAV1AMPTfi9JeNzZSyRI7c464p1fuGRtp7tF1rw=="],
+    "@botlake/extension-flags": ["@botlake/extension-flags@0.8.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0" } }, "sha512-R602FHF2G7kAcEeLdtYD4GFSPlyBRp1QYfEd8z1WC/MiURaNLB3kbH9u8f3TjmmepNErSfVTZ63EdTebXWzcew=="],
 
-    "@botlake/extension-identity": ["@botlake/extension-identity@0.7.7", "", { "dependencies": { "@botlake/native-session": "^0.7.7", "ts-pattern": "^5.9.2", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7" } }, "sha512-AokmNmKyj+of6bIRBd/tVY3n7cusDT0ThbOn3uv0865TfSWTVy0F/l0LLdSLKtYlA/t0Ml2ezjBvQnKIm3C3dQ=="],
+    "@botlake/extension-identity": ["@botlake/extension-identity@0.8.0", "", { "dependencies": { "@botlake/native-session": "^0.8.0", "ts-pattern": "^5.9.2", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0" } }, "sha512-B7HU67/wo+7NOC6jVnQV54BzPJCmxYqQr0Molmqg7Q7+xYdVVLWZQnJQUwl2jahlCNiI9PrCoqMvytE21IjmXQ=="],
 
-    "@botlake/extension-mail": ["@botlake/extension-mail@0.7.7", "", { "dependencies": { "ts-pattern": "^5.9.2", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7" } }, "sha512-gxiU3anK9AY+8F4ALDq+WVkh8P8ntd51+Dfoyi15zzwnmvxkOp/zYZNjNLWBVbTaNr8X2yS39Nq+kse2ywOwoQ=="],
+    "@botlake/extension-mail": ["@botlake/extension-mail@0.8.0", "", { "dependencies": { "ts-pattern": "^5.9.2", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0" } }, "sha512-EqVYjplQUe9D1Vjnc6iy6EAGI77DnyfFUU0dBK5YkBwLX8Mg5Kzj+sxkTD2phzRlnFkdIShZg506OoeJAnygXQ=="],
 
-    "@botlake/extension-mail-agents": ["@botlake/extension-mail-agents@0.7.7", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7", "@botlake/extension-agents": "^0.7.7", "@botlake/extension-mail": "^0.7.7" } }, "sha512-0/hFYjK9fco6GG0ZRO+pNo4mvH6DhdAjJweUDSuxKwRtTf6CB/cwU4piB2CUaQAAihRCnsd+IqK0B4ihKS4QCg=="],
+    "@botlake/extension-mail-agents": ["@botlake/extension-mail-agents@0.8.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0", "@botlake/extension-agents": "^0.8.0", "@botlake/extension-mail": "^0.8.0" } }, "sha512-wM+bW1t9DuHEBMQ7NBRjNrsU4vy46QeM6D/MraLdGYT0bMTHG9KWMG4P3PWz8X2HHgCvaTrnRcWknmHzkv8dlw=="],
 
-    "@botlake/extension-mail-identity": ["@botlake/extension-mail-identity@0.7.7", "", { "peerDependencies": { "@botlake/core": "^0.7.7", "@botlake/extension-identity": "0.7.7", "@botlake/extension-mail": "0.7.7" } }, "sha512-HnyYol23NbiGvRSqcMoV8+cZeUcE+o6YInZecO177/hP/4tdg9/AAJy7KcXxYJtANCMsqKhtxuhkbqgq73fA5w=="],
+    "@botlake/extension-mail-identity": ["@botlake/extension-mail-identity@0.8.0", "", { "peerDependencies": { "@botlake/core": "^0.8.0", "@botlake/extension-identity": "0.8.0", "@botlake/extension-mail": "0.8.0" } }, "sha512-VdRS4xr7pfKo/MH++1r6BpyXWJ9r6PeV2iYTCrEXLEpbbOdq9l+Eb5iHDuY/HFLF3qh3SOtPiV2lHGQOvirH3g=="],
 
-    "@botlake/extension-references": ["@botlake/extension-references@0.7.7", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7" } }, "sha512-gAEgCkOf58hx8yBUqlpgT20JThJKZzkftsfAVH7zs1HJdBz5zpg48pBHHem6Vybsuk8pebE1mRQJHs9T+6nxKg=="],
+    "@botlake/extension-references": ["@botlake/extension-references@0.8.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0" } }, "sha512-4nYKWx8IK3AoOpO7es8i9A9oox49OIo6Kto+SufHLT6ykH70397PVezmAWxvdd/r7LZAaDxF+U7xcnIUBP+n8Q=="],
 
     "@botlake/extension-ui": ["@botlake/extension-ui@0.1.5", "", { "dependencies": { "zod": "4.6.5" } }, "sha512-jWouO2et3Vi1DxTl4ILn+kAFPKAJ4ro3A0tzmZND8ALQz4kqgzcucyLwvjqkn7G2ElsX80+Qa+pZjHObaenCeQ=="],
 
-    "@botlake/extension-work": ["@botlake/extension-work@0.7.7", "", { "dependencies": { "@botlake/extension-references": "^0.7.7", "ts-pattern": "^5.9.2", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7", "@botlake/extension-identity": "^0.7.7" } }, "sha512-bE+LIiL3V3NJulLxjF5bAKQ42QnEss6DfpfKurhnny0I7VFVDSGRdLSgHeI38+E5uWyQZU8hAfbJjZ/tUQ2u0g=="],
+    "@botlake/extension-work": ["@botlake/extension-work@0.8.0", "", { "dependencies": { "@botlake/extension-references": "^0.8.0", "ts-pattern": "^5.9.2", "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0", "@botlake/extension-identity": "^0.8.0" } }, "sha512-k1/wlf8oPwgw0N3pFK5UI4B5DfUpkSGa/z2/ZisWQ1geRhv92UJdehwGdDKygqG8RF4tK1bw60AORACh25678A=="],
 
-    "@botlake/extension-work-agents": ["@botlake/extension-work-agents@0.7.7", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7", "@botlake/extension-agents": "^0.7.7", "@botlake/extension-identity": "^0.7.7", "@botlake/extension-work": "^0.7.7" } }, "sha512-VMS5ffj4oODmkyAEbdRHURgZgcF5WaWn+LHxWAke1EnH3XyAoJ789ssq4bElXN4ih6O9+7vWhMumgxwUc0ZcHw=="],
+    "@botlake/extension-work-agents": ["@botlake/extension-work-agents@0.8.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0", "@botlake/extension-agents": "^0.8.0", "@botlake/extension-identity": "^0.8.0", "@botlake/extension-work": "^0.8.0" } }, "sha512-xOuEEwmM1fEcXdsM9kyOvP6sWfTrx9XGXiylfhgQSGt/wsGhor3UldzzbCSLvf+LmTnVQY998t4S3P3Uz7jHPQ=="],
 
-    "@botlake/extension-work-auto-bot": ["@botlake/extension-work-auto-bot@0.7.7", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.7.7", "@botlake/extension-agents": "^0.7.7", "@botlake/extension-work": "^0.7.7" } }, "sha512-s5lFaEeHui4TbvaCpzCcpQum9J4bzZSc2ErXR6HifQqo8fVNJb0NHsPvTE+nncqmbbXL0Tv0ayAKzC6rK3YJMQ=="],
+    "@botlake/extension-work-auto-bot": ["@botlake/extension-work-auto-bot@0.8.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@botlake/core": "^0.8.0", "@botlake/extension-agents": "^0.8.0", "@botlake/extension-work": "^0.8.0" } }, "sha512-P+lw8jhAE8TwgH24pZnt+2mVvIv+00JXV8DkuS+8yUZoqf0ELYHAEuIhdk3CxdYksRzX4615tCe9UpaPwyjkWA=="],
 
-    "@botlake/native-session": ["@botlake/native-session@0.7.7", "", { "dependencies": { "unique-names-generator": "4.7.1", "zod": "^4.6.7" } }, "sha512-4v/9bNI/2BdYJIPz9nBnZH5zrt1pZKl88MGFyHvY8TVmtIW2pSxxAj6VKF+Ea6s//PsDZ6ypuq7OqcEf33nVFw=="],
+    "@botlake/native-session": ["@botlake/native-session@0.8.0", "", { "dependencies": { "unique-names-generator": "4.7.1", "zod": "^4.6.7" } }, "sha512-z3k2KypHDE2toYqyBPgOU+MvJ8P8f0OTNfjgfFqX/UgR6jEvjknMNQ+s6Yr3eH9Iv23K2cpgCsokXLHP0PxlAw=="],
 
     "@codethread/cli-changelog": ["@codethread/cli-changelog@github:codethread/cli-changelog#c457e0a", { "peerDependencies": { "zod": "^4.6.5" }, "bin": { "cli-changelog": "./src/cli.ts" } }, "codethread-cli-changelog-c457e0a", "sha512-TXlF66ztscwtNV7nUhax63y1AEnpVA1f8utblvs8+Fsd0URV9JrSXTZmSas3flpXHBTnx4N86feaRYS1t8aLnQ=="],
 
