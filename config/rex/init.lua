@@ -274,7 +274,9 @@ host_action("panes", "Pick Pane to Swap", function(ctx)
 	end
 	return picker(ctx, rows, "dots_swap_selected", "Swap pane: ")
 end)
-action("dots_history", "Open Scrollback in Neovim", function(ctx)
+-- Host action: the spawned shell calls `rex -C <client>` on the session host,
+-- which only knows the app under its own client ID, not the home server's.
+host_action("history", "Open Scrollback in Neovim", function(ctx)
 	local source = assert(rex.session.describe_block({ block_id = ctx.block_id })).block
 	return assert(rex.session.new_window({
 		window_label = "history",
