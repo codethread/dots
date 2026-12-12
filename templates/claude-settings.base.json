@@ -117,7 +117,7 @@
       "source": {
         "source": "git",
         "url": "https://github.com/codethread/botlake.git",
-        "ref": "plugins-v0.3.2"
+        "ref": "plugins-v0.4.0"
       }
     },
     "agents": {
