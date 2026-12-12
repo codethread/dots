@@ -41,7 +41,9 @@ end
 -- A home-server callback may target a session on another server. Forward the
 -- entire operation, not just its Rex calls: io/exec must run on the session host.
 local function host_action(name, title, run, args)
-	action("dots_host_" .. name, title .. " (Host)", run, args)
+	action("dots_host_" .. name, title .. " (Host)", function(ctx, values)
+		return run(ctx, values, true)
+	end, args)
 	action("dots_" .. name, title, function(ctx, values)
 		if not ctx.server then
 			return run(ctx, values)
@@ -94,12 +96,23 @@ local function picker(ctx, rows, name, prompt, mode)
 	return layer
 end
 
-host_action("project", "Open Project Session", function(ctx, args)
+-- `forwarded` means a home server relayed this call to the session host. Queued
+-- client actions would be replayed against the home server, whose session list
+-- lacks host IDs ("not found on this server"), so select on the app directly.
+local function open_project(ctx, path, forwarded)
 	assert(ctx.client_id, "A Rex app client is required to select a project session")
-	local opened = projects.open(args.value)
+	local opened = projects.open(path)
 	-- Creating a session does not display it; select it on the invoking app.
-	rex.client.queue("session.select", opened)
+	if forwarded then
+		projects.exec({ "rex", "-C", ctx.client_id, "do", "session.select", "session_id=" .. opened.session_id })
+	else
+		rex.client.queue("session.select", opened)
+	end
 	return opened
+end
+
+host_action("project", "Open Project Session", function(ctx, args, forwarded)
+	return open_project(ctx, args.value, forwarded)
 end, { value = "string" })
 
 host_action("projects", "Pick Project Session", function(ctx)
@@ -147,9 +160,8 @@ host_action("worktrees", "Pick Git Worktree", function(ctx)
 	return picker(ctx, rows, "dots_project", "Worktree A-Z> ", "worktrees")
 end)
 
-host_action("slot", "Jump to Project Slot", function(_, args)
-	local saved = projects.slot(args.slot)
-	return assert(rex.invoke("dots_project", { value = saved.path }))
+host_action("slot", "Jump to Project Slot", function(ctx, args, forwarded)
+	return open_project(ctx, projects.slot(args.slot).path, forwarded)
 end, {
 	type = "object",
 	required = { "slot" },
