@@ -97,4 +97,55 @@ function M.layout(ctx, args)
 	return assert(rex.session.focus_block({ block_id = ctx.block_id }))
 end
 
+local shells = { bash = true, dash = true, fish = true, ksh = true, nu = true, sh = true, tcsh = true, zsh = true }
+
+-- Idle: the pane's own shell sits at its prompt (no child job, no nested
+-- shell), or its program has exited. Typed-but-unsent input and background
+-- jobs are not visible through `process`, so they do not keep a pane alive.
+local function idle(process)
+	local foreground = process.foreground
+	if not foreground then
+		return process.last_exit ~= nil
+	end
+	if not shells[foreground.name] then
+		return false
+	end
+	for _, ancestor in ipairs(process.ancestors or {}) do
+		if shells[ancestor.name] then
+			return false
+		end
+	end
+	return true
+end
+
+-- Close idle terminal panes in every session on this server; a window goes with
+-- its last pane, and a session left without windows is destroyed. Agents keep the pane (their TUI is the
+-- foreground process), as do panes whose process cannot be read.
+function M.close_idle()
+	local closed = {}
+	for _, session in ipairs(assert(rex.call("session.list", {})).sessions or {}) do
+		local id = session.session_id
+		-- Other sessions' views and blocks need this connection attached to them.
+		local view = assert(rex.call("session.attach", { session_id = id })).view
+		for _, window in ipairs(view.windows or {}) do
+			for _, layer in ipairs(window.layers) do
+				for _, block in ipairs(layer.blocks) do
+					local process = block.flavor:sub(1, #terminal + 1) == terminal .. "."
+						and rex.call("block.method", { session_id = id, block_id = block.block_id, method = "process" })
+					if process and idle(process) then
+						assert(rex.call("block.close", { session_id = id, block_id = block.block_id, undoable = true }))
+						closed[#closed + 1] = string.format("%s/%s", session.label, window.label)
+					end
+				end
+			end
+		end
+		-- Closing a session's last pane leaves an empty session behind.
+		if #(assert(rex.call("session.view", { session_id = id })).windows or {}) == 0 then
+			assert(rex.call("session.destroy", { session_id = id }))
+			closed[#closed + 1] = session.label
+		end
+	end
+	return closed
+end
+
 return M

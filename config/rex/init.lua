@@ -232,6 +232,8 @@ action("dots_close_other_tabs", "Close Other Tabs", function()
 	end
 end)
 
+action("dots_close_idle", "Close Idle Panes in All Sessions", panes.close_idle)
+
 action("dots_swap_pane", "Swap Pane", panes.swap, {
 	type = "object",
 	required = { "offset" },
@@ -375,6 +377,7 @@ bind("shift+\\", "dots_split", { direction = "horizontal" })
 bind("-", "dots_split", { direction = "vertical" })
 bind("space", "dots_split_or_zoom")
 bind("x", "pane.close")
+bind("shift+x", "dots_close_idle")
 bind("shift+]", "dots_swap_pane", { offset = 1 })
 bind("shift+[", "dots_swap_pane", { offset = -1 })
 bind("m", "dots_swap_pane", { offset = 0 })
