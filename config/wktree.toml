@@ -12,6 +12,9 @@
 # by default; set `worktree_location` on a rule or project to override.
 worktree_location = "nested"
 
+# Agent scratch: ignore it per repo, as some tools read only repo-local ignores.
+repo_git_excludes = [".wip/"]
+
 # Defaults: start new work from a fresh canonical root; finish squashes locally,
 # then removes the finished worktree and branch. Pushing is opt-in per group.
 [defaults.add]
