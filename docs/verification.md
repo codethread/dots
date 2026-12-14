@@ -12,15 +12,15 @@ Check local links and heading anchors, instruction symlinks, and protected files
 
 ## Oven
 
-For Oven or root JavaScript workspace changes (including `.botlake/`, repository setup scripts, and recorded changelog history):
+For Oven or root JavaScript workspace changes (including repository setup scripts and recorded changelog history):
 
 ```sh
 qlock exec --lock /tmp/agent-cpu.lock -w 180 -- mise run build
 ```
 
-This gate installs frozen dependencies, tests, typechecks, applies Oven fixes, and regenerates Oven documentation; review its diff. It also lints, formats-checks, typechecks, and tests root setup/lake code, checks generated changelog synchronization, and runs the Claude mods checks below.
+This gate installs frozen dependencies, tests, typechecks, applies Oven fixes, and regenerates Oven documentation; review its diff. It also lints, formats-checks, typechecks, and tests root setup code, checks generated changelog synchronization, and runs the Claude mods checks below.
 
-For focused setup/lake verification, run `bun run check:setup`. `mise run setup:repo` prepares a checkout without applying workstation configuration; the default `mise run` remains host convergence.
+For focused setup verification, run `bun run check:setup`. `mise run setup:repo` prepares a checkout without applying workstation configuration; the default `mise run` remains host convergence.
 
 ## Claude mods
 
@@ -128,14 +128,7 @@ Launchd environments, retries, schedules, and login persistence lack isolated in
 
 ## Agent assets and external handoffs
 
-Executable hooks use their owning tests; Oven hooks require the Oven gate. No repeatable integration fixture covers vendor installers, authentication, remote repositories, notifications, Botlake startup, or private workfiles.
-
-For lake config or shared-extension changes, coordinate an authorized shared-lake restart, then inspect the loaded snapshot:
-
-```sh
-botlake lake restart
-botlake lake info
-```
+Executable hooks use their owning tests; Oven hooks require the Oven gate. The focused Botlake startup tests exercise supervisor ownership and profile routing without contacting the real supervisor. Check profile plans and, for an authorized dev deployment, follow the [Botlake dashboard cutover](botlake.md#dev-dashboard-cutover-without-a-supervisor-restart) and verify the running workspace. No repeatable integration fixture covers vendor installers, authentication, remote repositories, notifications, LaunchAgent startup, or private workfiles.
 
 ## Themes and desktop integration
 

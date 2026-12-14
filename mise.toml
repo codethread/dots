@@ -7,6 +7,7 @@ dotfiles.root = "."
 # Machine differences live in mise.<profile>.toml and profile-specific fragments.
 [vars]
 require_tailscale = false
+service_profile = ""
 git_maintenance_repositories = ""
 botlake_ui_enabled = "false"
 claude_enable_notify = false
@@ -52,6 +53,7 @@ mise install
 HOMEBREW_NO_INSTALL_UPGRADE=1 /opt/homebrew/bin/brew install codethread/botlake/botlake
 '''
 post-repos = '''
+BOTLAKE_PROFILE="{{ vars.service_profile }}" \
 DOTFILES="{{ config_root }}" \
 GIT_MAINTENANCE_REPOSITORIES="{{ vars.git_maintenance_repositories }}" \
 SYNCENGINE_PATH="{{ vars.syncengine_path }}" \
@@ -76,8 +78,9 @@ rm -f \
   "$state/skills.links"
 '''
 
-# Start after native LaunchAgents load; warn and skip externally owned Botlake.
-post-tools = '"{{ config_root }}/boot/start-botlake.sh"'
+# Native hooks don't export the profile selected by mise -E.
+# Start after native LaunchAgents load; preserve any external supervisor.
+post-tools = 'BOTLAKE_PROFILE="{{ vars.service_profile }}" "{{ config_root }}/boot/start-botlake.sh"'
 
 # Native bootstrap owns preview/status/update; tasks cover repo-specific workflows.
 [tasks.default]
@@ -140,7 +143,7 @@ bun run changelog:check
 '''
 
 [tasks.build]
-description = "Install and verify Oven, repository setup, and lake configuration"
+description = "Install and verify Oven, repository setup, and Claude mods"
 dir = "{{ config_root }}/oven"
 run = "mise run verify"
 

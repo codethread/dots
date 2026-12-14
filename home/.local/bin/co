@@ -56,7 +56,7 @@ mcp_config() {
 }
 
 typeset -a args=()
-dry_run=0 help=0
+dry_run=0 help=0 cd_target=.
 while (($#)); do
   case $1 in
     --thinking=*|--mcp=*)
@@ -77,6 +77,15 @@ while (($#)); do
       fi
       args+=(--config "model_reasoning_effort=\"$2\"")
       shift ;;
+    -C|--cd)
+      args+=("$1")
+      if (($# >= 2)) && [[ $2 == - || $2 != -* ]]; then
+        cd_target=$2
+        args+=("$2")
+        shift
+      fi ;;
+    -C=*|--cd=*) cd_target=${1#*=}; args+=("$1") ;;
+    -C?*) cd_target=${1#-C}; args+=("$1") ;;
     --fast) args+=(--config 'service_tier="fast"') ;;
     --dry-run) dry_run=1 ;;
     -h|--help) help=1; args+=("$1") ;;
@@ -93,4 +102,6 @@ if ((dry_run)); then
   exit 0
 fi
 
+. "${DOTFILES:-$HOME/dev/dots}/config/botlake/workspace.sh" || exit
+botlake_route_workspace "$cd_target" || exit
 exec codex "${args[@]}"

@@ -151,4 +151,6 @@ if ((dry_run)); then
     exit 0
 fi
 
+. "${DOTFILES:-$HOME/dev/dots}/config/botlake/workspace.sh"
+botlake_route_workspace .
 exec "${cmd[@]}"

@@ -10,7 +10,8 @@ root = "../../config"
 target = "~/.config"
 mode = "symlink-each"
 manifest = "git"
-exclude = ["**/_?*/**", ".gitignore", "README.md", "codex/AGENTS.md", "codex/CLAUDE.md"]
+# Botlake routing runs from the checkout; ~/.config/botlake holds host-local state.
+exclude = ["**/_?*/**", ".gitignore", "README.md", "botlake/**", "codex/AGENTS.md", "codex/CLAUDE.md"]
 
 # Personal Claude config dir: cl outside ~/pb, and the only one off work.
 # Work's ~/.claude lives in dotfiles.work.toml.

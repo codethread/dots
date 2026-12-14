@@ -13,11 +13,11 @@ curl -fsSL https://raw.githubusercontent.com/codethread/dots/main/boot/boot.sh |
 # Append `-p dev`, `-p work`, or `-p personal` after `--` to select a profile explicitly.
 ```
 
-[Botlake operations](docs/botlake.md) describes the Homebrew CLI and mise-managed supervisor, including upgrades and restarts. The repository lake selects Mail with identity links, automatic live delivery, and five-minute agent resumption.
+[Botlake operations](docs/botlake.md) describes the Homebrew CLI and mise-managed supervisor, including upgrades and restarts. On dev, the startup hook and dashboard use the Hub lake.
 
 ## Checkout development
 
-With mise installed and this checkout trusted, run `mise run setup:repo` from the repository root to install the root Bun workspace (Oven and the Botlake lake) and activate `.githooks`. Unlike the default `mise run`, this does not converge the workstation. See [verification](docs/verification.md) for required checks; `mise run build` also checks repository setup and lake code.
+With mise installed and this checkout trusted, run `mise run setup:repo` from the repository root to install the root Bun workspace (including Oven) and activate `.githooks`. Unlike the default `mise run`, this does not converge the workstation. See [verification](docs/verification.md) for required checks; `mise run build` also checks repository setup and Claude mods.
 
 `bun run changelog` displays [recorded history](changelog.json); `bun run changelog:generate` regenerates [CHANGELOG.md](CHANGELOG.md), and `bun run changelog:check` verifies it. Dots has no release version today, so history starts empty rather than assigning a version or inventing earlier release notes. Add curated stable-version entries when releases are established. The shared renderer is pinned to an upstream Git commit until it is published to npm.
 

@@ -1,9 +1,9 @@
 #!/bin/bash
-# :module: Start the dots lake and mise-supervised Homebrew Botlake, preserving external supervisors.
+# :module: Start the mise-supervised Homebrew Botlake and, on dev, the Hub lake.
 set -euo pipefail
 
 case "${1:-}" in
-  -h|--help) echo 'Usage: boot/start-botlake.sh (also run by mise bootstrap)'; exit 0 ;;
+  -h|--help) echo 'Usage: boot/start-botlake.sh (starts Hub only when MISE_ENV=dev; also run by mise bootstrap)'; exit 0 ;;
   '') ;;
   *) echo "Unexpected argument: $1" >&2; exit 2 ;;
 esac
@@ -25,4 +25,7 @@ else
   mise daemons start botlake-supervisor
 fi
 
-exec "$botlake" lake start --workspace "$PWD"
+if [ "${BOTLAKE_PROFILE-${MISE_ENV:-}}" = dev ]; then
+  export MISE_ENV=dev
+  exec "$botlake" lake start --workspace "$HOME/dev/projects/hub"
+fi

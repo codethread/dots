@@ -11,7 +11,7 @@ Oven is the only package in the repository-root Bun workspace. Its executable Bu
 
 ## Tooling and commands
 
-Mise manages Bun and Node through `mise.toml` and `mise.lock`, with locked downloads for macOS and Linux (arm64/x64). The project-local `settings.enable_tools` allowlist limits mise activation and installation to those runtimes; parent/global workstation tools remain available outside Oven. Add future mise-managed task tools to this allowlist too. Biome and TypeScript are declared in this package's `package.json` and resolved by the repository-root `bun.lock`, not global tools. One `bun install --frozen-lockfile` from the repository root installs the root tools and Oven. The `.botlake/` lake package is independent of this workspace, resolves its dependencies from the bootstrap-managed Botlake checkout and shared `ct-config`, and installs with `bun install --cwd .botlake`. Git must be available on PATH (provided by the workstation's host packages).
+Mise manages Bun and Node through `mise.toml` and `mise.lock`, with locked downloads for macOS and Linux (arm64/x64). The project-local `settings.enable_tools` allowlist limits mise activation and installation to those runtimes; parent/global workstation tools remain available outside Oven. Add future mise-managed task tools to this allowlist too. Biome and TypeScript are declared in this package's `package.json` and resolved by the repository-root `bun.lock`, not global tools. One `bun install --frozen-lockfile` from the repository root installs the root tools and Oven. Git must be available on PATH (provided by the workstation's host packages).
 
 Run from `oven/`:
 

@@ -153,6 +153,10 @@ fi
 # Construct the host baseline at login, before mise activation. Child shells
 # inherit their parent's PATH instead of sourcing this file again.
 ct_path=""
+# Route the dev Mac's bl per invocation; do not export a default lake.
+if [ "$ct_os" = Darwin ] && [ "$MISE_ENV" = dev ]; then
+  ct_path_append "$DOTFILES/config/botlake/bin"
+fi
 ct_path_append "$HOME/.local/bin"
 # Pi's official managed launcher follows local wrappers.
 ct_path_append "$PI_CODING_AGENT_DIR/bin"

@@ -34,8 +34,12 @@ optional_integration 'Agent CLI setup' "$DOTFILES/home/.local/bin/mise-llm" inst
 
 # The pinned Todoist fork commits its generated parser; no goyacc step is needed.
 optional_integration 'Todoist build' /bin/bash -c 'cd "$HOME/dev/vendor/todoist" && go build -trimpath -o "$HOME/.local/bin/todoist" .'
-# Homebrew owns Botlake's CLIs. Only prepare its lake/plugin dependencies here.
+# Homebrew owns Botlake's CLIs. The source checkout still supplies plugins to Paseo.
 ( cd "$HOME/dev/projects/botlake" && bun install --frozen-lockfile )
+if [ "$BOTLAKE_PROFILE" = dev ]; then
+  ( cd "$HOME/dev/projects/hub" && bun install --frozen-lockfile --filter @hub/botlake --production --ignore-scripts )
+  MISE_ENV=dev "$DOTFILES/boot/update-botlake-routes.sh"
+fi
 # The agents repo owns its install/build/link steps behind its default mise task.
 ( cd "$HOME/dev/projects/agents" && mise run )
 

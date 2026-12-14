@@ -4,7 +4,7 @@ Homebrew owns `botlake` and `bl` through `codethread/botlake/botlake`. Mise/Pitc
 
 Bootstrap's `pre-repos` hook runs Homebrew's own tap/install commands before preparing repository dependencies and registering daemons. This is the sole package installer: mise 2026.10.4's native package resolver misroutes the formula's cross-tap Bun dependency. `HOMEBREW_NO_INSTALL_UPGRADE=1` keeps upgrades explicit. Botlake therefore does not appear in native mise package status/upgrade; do not prune Homebrew packages through mise.
 
-The supervisor, readiness check, lake startup hook, and dev/work UI use `/opt/homebrew/opt/botlake/bin`, not development-checkout binaries. Homebrew builds the tagged formula release, not the working source tree. The source checkout remains available for development, its lake, and Pi's identity plugin; bootstrap only installs its frozen Bun dependencies. Do not use the source checkout's `mise run install` to update the workstation CLI.
+The supervisor, readiness check, lake startup hook, and dev/work UI use `/opt/homebrew/opt/botlake/bin`, not development-checkout binaries. Homebrew builds the tagged formula release, not the working source tree. Bootstrap still installs frozen dependencies in the Botlake source checkout for Paseo's plugins and the work dashboard's lake. Do not use the source checkout's `mise run install` to update the workstation CLI.
 
 Core and extensions remain pinned in each lake's Bun workspace. A Homebrew CLI upgrade does not upgrade those packages.
 
@@ -20,36 +20,64 @@ botlake lake list
 type -a botlake bl
 ```
 
-Both CLIs on the ordinary shell PATH should resolve through Homebrew, without old `~/.local/bin` binaries or mise shims shadowing them. Daemon commands also use the stable Homebrew opt path explicitly, so upgrading the formula does not require changing their declaration.
+`botlake` resolves through Homebrew. On the dev Mac, the [native routing guide](botlake-routing.md) describes the intentional `bl` shim, which delegates to Homebrew; other profiles use Homebrew directly. Remove old `~/.local/bin` binaries or mise shims that shadow these commands. Daemons use the stable Homebrew opt path explicitly, so upgrading the formula does not require changing their declaration.
 
 ```sh
 cd ~/dev/dots
-./boot/start-botlake.sh
+MISE_ENV=dev ./boot/start-botlake.sh
 ```
 
-This starts the managed supervisor and dots lake. It does not take over an externally managed supervisor. Dev/work additionally run `botlake-ui`, which depends on the supervisor and starts the Botlake source checkout's lake.
+The hook starts the managed supervisor unless an external supervisor already owns the socket. Only `dev` also starts `~/dev/projects/hub`. The dev dashboard independently starts and selects Hub; the work dashboard still starts and selects `~/dev/projects/botlake` for Tasks. Personal has no dashboard. Dots does not set `BOTLAKE_UI_MR_WORKSPACE`; preserve independent overrides. Before a future work UI upgrade, verify its Botlake Tasks lake remains available and explicitly configure a work-owned MR/seat lake if the old UI checkout lake is retiring. Do not point work at the dev Hub as a fallback.
+
+## Dev dashboard cutover without a supervisor restart
+
+Use this procedure only on the authorized dev host. Start from the durable `~/dev/dots` checkout with the new declaration, a built UI version that defaults MR and seats to its selected workspace, and a running **mise-owned** supervisor and UI already registered under the `dev` profile. This is not a profile switch. Have the approved Hub checkout and any migrated data in place, with the expected extensions. Check the UI's managed environment: if `BOTLAKE_UI_MR_WORKSPACE` still names a retiring lake, update or remove that override at its source before the cutover. Leave intentional independent owners alone. Preserve the previous UI declaration, build and environment for rollback.
+
+```bash
+set -euo pipefail
+cd "$HOME/dev/dots"
+botlake=/opt/homebrew/opt/botlake/bin/botlake
+hub="$HOME/dev/projects/hub"
+
+(cd "$hub" && bun install --frozen-lockfile --filter @hub/botlake --production --ignore-scripts)
+managed_pid=$(mise -E dev daemons status botlake-supervisor --json | jq -er '.pid | numbers')
+before=$("$botlake" status | jq -er '.pid | numbers')
+test "$before" = "$managed_pid"
+MISE_ENV=dev "$botlake" lake start --workspace "$hub"
+"$botlake" lake info --workspace "$hub"
+```
+
+Check the Hub snapshot before replacing the UI. Starting an already active lake does not replace its captured environment; if Hub wasn't started with `MISE_ENV=dev`, arrange a separate authorized Hub-only stop and dev start. The next two commands stop only the UI, then register **all** daemons in the dev dots project and start only the UI and any unmet dependencies. Use the durable checkout and preinstalled mise tools. Do not use `mise daemons restart botlake-ui`: Pitchfork restart also restarts its dependencies, including the Botlake supervisor.
+
+```bash
+mise -E dev daemons stop botlake-ui
+mise -E dev daemons start botlake-ui
+test "$("$botlake" status | jq -er '.pid | numbers')" = "$before"
+curl -fsS http://127.0.0.1:4174/api/health |
+  jq -e --arg workspace "$hub" '.ok == true and .workspace == $workspace'
+```
+
+If verification fails, restore the previous UI build, environment and declaration, then use the same UI-only stop/start procedure. On success, verify the MR/seat owner separately; `/api/health` only reports the selected Tasks workspace. Retire an active dots lake only after its remaining callers, work and archives have been accounted for: `"$botlake" lake stop --workspace "$HOME/dev/dots"`. Leave its database and sidecars in place.
 
 ## Upgrade and restart
 
 **A supervisor restart terminates all its managed processes, including agents, and clears its active lakes.** Arrange a quiet window first. A lake-only restart is different: use `botlake lake restart --workspace /absolute/workspace` for lake configuration changes, without replacing the supervisor.
 
-For a CLI upgrade, use this Bash recipe in one shell. It records the currently active lakes and starts them again after the supervisor is replaced:
+For an authorized dev CLI upgrade, use this Bash recipe in one shell. Record the active lakes for inspection, not automatic replay:
 
 ```bash
 set -euo pipefail
 cd ~/dev/dots
-lakes="$(botlake lake list)"
+botlake=/opt/homebrew/opt/botlake/bin/botlake
+lakes="$("$botlake" lake list)"
+printf '%s\n' "$lakes" | jq -r '.[].path'
 brew upgrade codethread/botlake/botlake
-# Dev/work: restart the supervisor and UI together, before restoring lakes.
-# Personal: use only `mise daemons restart botlake-supervisor` here.
-mise daemons restart botlake-supervisor botlake-ui
-printf '%s\n' "$lakes" | jq -r '.[].path' | while IFS= read -r workspace; do
-  botlake lake start --workspace "$workspace"
-done
-botlake status
+mise -E dev daemons restart botlake-supervisor botlake-ui
+MISE_ENV=dev "$botlake" lake start --workspace "$HOME/dev/projects/hub"
+"$botlake" status
 ```
 
-For a restart without an upgrade, omit the `brew upgrade` line. This restores lakes, not terminated agent sessions or other processes. If a lake fails to start, fix its reported error and retry its `botlake lake start --workspace /absolute/workspace` command; the saved `$lakes` value remains available in that shell.
+For a restart without an upgrade, omit the `brew upgrade` line. On work, use `mise -E work daemons restart botlake-supervisor botlake-ui` without starting Hub. On personal, restart only `botlake-supervisor`. This does not restore terminated agent sessions or other processes. Start any intentionally active isolated lake separately only after verifying its current owner and configuration. Do not replay the saved list: it may contain retired personal lakes.
 
 On dev/work, restart both daemons in the **same invocation** as above. Pitchfork's `restart` also restarts dependencies: restarting `botlake-ui` separately after restoring lakes would replace the supervisor again and clear those lakes. Check the UI without another restart:
 

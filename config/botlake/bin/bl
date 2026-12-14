@@ -1,0 +1,39 @@
+#!/bin/sh
+# Keep upstream argv and cwd; inspect only the prefix that belongs to bl.
+set -eu
+
+route_bl() {
+  local cwd=. flag
+  while [ "$#" -gt 0 ]; do
+    case $1 in
+      --|-|[!-]*) break ;;
+    esac
+    flag=${1#-}
+    flag=${flag#-}
+    case $flag in
+      workspace|workspace=*|git-common-dir|git-common-dir=*) return 0 ;;
+      cwd=*) cwd=${flag#*=} ;;
+      cwd)
+        [ "$#" -ge 2 ] || return 0
+        cwd=$2
+        shift ;;
+      worktree-root|timeout|identity|input|payload|completions)
+        [ "$#" -ge 2 ] || return 0
+        shift ;;
+      worktree-root=*|timeout=*|identity=*|input=*|payload=*|completions=*|\
+      stdin|dry-run|version|help|h|json) ;;
+      stdin=*|dry-run=*|version=*|help=*|h=*|json=*)
+        case ${flag#*=} in
+          1|t|T|true|TRUE|True|0|f|F|false|FALSE|False) ;;
+          *) return 0 ;;
+        esac ;;
+      *) return 0 ;; # Let bl report invalid global flags.
+    esac
+    shift
+  done
+  botlake_route_workspace "${cwd:-.}"
+}
+
+. "${DOTFILES:-$HOME/dev/dots}/config/botlake/workspace.sh"
+route_bl "$@"
+exec /opt/homebrew/opt/botlake/bin/bl "$@"
