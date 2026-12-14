@@ -72,7 +72,8 @@ enabled = true
 push = true
 
 # Dotfiles are special: work can happen directly on main, so add does not
-# require mutating the canonical root first. Finish uses the defaults.
+# require mutating the canonical root first. Finish also pushes, so other hosts
+# converge on the change.
 [[project]]
 name = "dots"
 root = "~/dev/dots"
@@ -80,6 +81,9 @@ worktree_location = "nested"
 
 [project.add]
 policy = "origin_default"
+
+[project.finish]
+push = true
 
 # Deals Light UI: bootstrap normal ad hoc worktrees when they are created.
 # Workfiles renders the copy list into the repository's .wktree.toml.
