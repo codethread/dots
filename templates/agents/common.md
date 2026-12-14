@@ -12,3 +12,7 @@
 ## Skills
 
 See `skillbox skills list` to when adding or editing skills
+
+## Scratch
+
+- Write scratch (reports, logs, builds, screenshots, evidence) to `.wip/` at your worktree root; it stays git-ignored and leaves with the worktree.

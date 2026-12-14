@@ -209,6 +209,7 @@ mode = "template"
 "~/.local/cache/docs" = {}
 "~/.local/bin" = {}
 "/tmp/claude" = { mode = "1777" }
+"/tmp/agents" = { mode = "1777" }
 
 # Apple-supported sudo extension point (macOS 14+). Leave /etc/pam.d/sudo alone.
 # https://support.apple.com/en-us/109030

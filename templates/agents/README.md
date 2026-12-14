@@ -8,7 +8,7 @@ Mise renders each harness template with `common.md`, then writes the complete gl
 | `codex.md.tera`  | `$CODEX_HOME/AGENTS.md` (currently `~/.config/codex/AGENTS.md`)                    |
 | `pi.md.tera`     | `$PI_CODING_AGENT_DIR/APPEND_SYSTEM.md` (currently `~/.pi/agent/APPEND_SYSTEM.md`) |
 
-The shared base contains the `qlock`, cloning, and Skillbox instructions. Claude keeps its temporary-directory rule; Codex keeps its development and browser rules. Pi's model, tool, UI, and directory conditions stay in [the existing Nunjucks file](../../pi/agent/agent.njk), evaluated by Pi at session startup. The cloning rule becomes unconditional for Pi, as it already is for Claude and Codex.
+The shared base contains the `qlock`, cloning, Skillbox, and scratch instructions. Codex keeps its development and browser rules. Pi's model, tool, UI, and directory conditions stay in [the existing Nunjucks file](../../pi/agent/agent.njk), evaluated by Pi at session startup. The cloning rule becomes unconditional for Pi, as it already is for Claude and Codex.
 
 Pi discovers the global append file in its agent directory, rather than directly under `~/.pi`. A trusted project's `.pi/APPEND_SYSTEM.md` takes precedence over the global file; Pi does not concatenate the two discovered files.
 

@@ -22,6 +22,8 @@
       "Edit(.claude/**)",
       "Read(//tmp/claude/**)",
       "Edit(//tmp/claude/**)",
+      "Read(//tmp/agents/**)",
+      "Edit(//tmp/agents/**)",
       "WebFetch",
       "WebSearch",
       "Skill",
