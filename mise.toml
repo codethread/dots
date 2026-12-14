@@ -6,6 +6,7 @@ dotfiles.root = "."
 # Large shared declarations live in .mise/conf.d/{packages,repos,dotfiles,macos}.toml.
 # Machine differences live in mise.<profile>.toml and profile-specific fragments.
 [vars]
+require_tailscale = false
 git_maintenance_repositories = ""
 botlake_ui_enabled = "false"
 claude_enable_notify = false
@@ -21,10 +22,26 @@ ruby = "4.0"
 # Cask status checks need Ruby, and PAM safety must be validated before files.
 # Install the remaining tools after built-in packages but before repositories,
 # dependency preparation, dotfiles, and raw LaunchAgents.
-pre-packages = [
-  "mise install ruby",
-  '"{{ config_root }}/boot/check-system.sh" --pre-packages',
-]
+pre-packages = '''
+set -eu
+{% if vars.require_tailscale %}
+if [ ! -x /usr/local/bin/tailscale ]; then
+  echo 'Dev bootstrap requires Tailscale at /usr/local/bin/tailscale. Install and connect Tailscale, then retry.' >&2
+  exit 1
+fi
+status=$(/usr/local/bin/tailscale status --json --peers=false)
+if ! state=$(printf '%s' "$status" | /usr/bin/plutil -extract BackendState raw -expect string -o - -); then
+  printf 'Cannot read Tailscale BackendState: %s\n' "$state" >&2
+  exit 1
+fi
+if [ "$state" != Running ]; then
+  printf 'Dev bootstrap requires Tailscale to be running (current state: %s). Connect Tailscale, then retry.\n' "$state" >&2
+  exit 1
+fi
+{% endif %}
+mise install ruby
+"{{ config_root }}/boot/check-system.sh" --pre-packages
+'''
 # Let Homebrew resolve Botlake's cross-tap Bun dependency. Mise 2026.10.4's
 # native resolver incorrectly reuses Botlake's custom tap URL for that dependency.
 # This is the sole Botlake package installer, not a fallback; upgrades are explicit.

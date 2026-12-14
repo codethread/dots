@@ -18,7 +18,7 @@ Mise owns declarative state; [setup](../boot/setup.sh) prepares dependencies tha
 
 [Dev services](../.mise/conf.d/services.dev.toml) and the [Paseo daemon](../.mise/conf.d/paseo.dev.toml) load only on `dev`. The [Botlake UI definition](../.mise/conf.d/botlake-ui.dev.toml) also loads on `work` through a [sibling symlink](../.mise/conf.d/botlake-ui.work.toml).
 
-Preserve the dependency order: PAM safety and Ruby before packages; remaining tools before repositories; repository builds, links, and daemon registration before dotfiles and LaunchAgents. Moving preparation to the final bootstrap task is too late. Failed phases leave earlier changes applied.
+Preserve the dependency order: on `dev`, bootstrap requires a connected Tailscale client at `/usr/local/bin/tailscale` before installing Ruby or Homebrew packages. Install and connect Tailscale before bootstrapping `dev`; `personal` and `work` do not require it. Check PAM safety before packages, install the remaining tools before repositories, and finish repository builds, links, and daemon registration before dotfiles and LaunchAgents. Moving preparation to the final bootstrap task is too late. Failed phases leave earlier changes applied.
 
 The [home group](../.mise/conf.d/dotfiles.toml) includes untracked filesystem entries; Git-manifest groups deploy only indexed files. Stage additions before previewing them. Linked-file edits are immediate; additions and renames need another apply. Ordinary wildcard commands do not reconcile removals: retire the old target with an authorized `mise dot unapply ~/.local/bin/<old-command>` while its declaration and source still exist.
 

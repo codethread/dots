@@ -1,4 +1,5 @@
 [vars]
+require_tailscale = true
 service_profile = "dev"
 git_maintenance_repositories = "~/dev/projects/notes/vault"
 
@@ -8,15 +9,10 @@ git_maintenance_repositories = "~/dev/projects/notes/vault"
 "brew:podman-compose" = { os = "macos" }
 
 # Tailscale persists this tailnet-only route; no second proxy daemon is needed.
-# A stopped Tailscale skips the route with a warning instead of failing the run.
 [bootstrap.hooks]
 final = '''
 set -eu
-if /usr/local/bin/tailscale status >/dev/null 2>&1; then
-  /usr/local/bin/tailscale serve --bg --https 443 --set-path / --yes http://127.0.0.1:4174
-else
-  echo "warning: Tailscale is not running; skipped tailnet route for :4174" >&2
-fi
+/usr/local/bin/tailscale serve --bg --https 443 --set-path / --yes http://127.0.0.1:4174
 mise run rako:deploy
 '''
 
