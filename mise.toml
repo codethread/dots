@@ -99,7 +99,7 @@ dir = "{{ config_root }}"
 run = "bun install --frozen-lockfile"
 
 [tasks.link]
-description = "Apply repository-managed symlinks and global agent instructions"
+description = "Apply repository-managed symlinks, global skills, and global agent instructions"
 # ~/.claude is declared only on work (mise.work.toml, dotfiles.work.toml).
 run = '''
 set --
@@ -110,11 +110,12 @@ mise dot apply \
   "$HOME" \
   "$HOME/.config" \
   "$HOME/.pi" \
+  "$HOME/.agents/skills" \
   "$@" \
   "$HOME/.config/claude" \
   "$HOME/.config/claude/skills" \
   "$HOME/.config/claude/CLAUDE.md" \
-  "$HOME/.config/codex/AGENTS.md" \
+  "$HOME/.config/codex/config.toml/instructions" \
   "$HOME/.pi/agent/APPEND_SYSTEM.md" \
   "$HOME/.local/bin/pi" \
   "$HOME/.local/bin/gitwatch" \
@@ -196,9 +197,11 @@ run = '"{{ config_root }}/home/.local/bin/mise-llm" update'
 source = "templates/agents/claude.md.tera"
 mode = "template"
 
-[dotfiles."~/.config/codex/AGENTS.md"]
-source = "templates/agents/codex.md.tera"
-mode = "template"
+# Own only developer_instructions. .mise/conf.d/dotfiles.toml merges other keys.
+[dotfiles."~/.config/codex/config.toml/instructions"]
+source = "templates/agents/codex.toml.tera"
+merge = true
+template = "tera"
 
 [dotfiles."~/.pi/agent/APPEND_SYSTEM.md"]
 source = "templates/agents/pi.md.tera"

@@ -1,3 +1,4 @@
+developer_instructions = '''
 {{ read_file(path="templates/agents/common.md") | trim }}
 
 ## Development practices
@@ -11,3 +12,4 @@
 
 - When available use your codex/chatGPT builtin browser unless specifically told otherwise
 - As a fallback use `agent-browser` or `playwright-cli`
+'''

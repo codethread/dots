@@ -41,14 +41,14 @@
           "path": "skillbox/local/pi-agent-instructions"
         }
       ],
-      "sourceHash": "c60ba328154d41dd619c701ddc13e184d1776aa0aecd1485b03c55ce8b0fe73c"
+      "sourceHash": "fbe28984b24f2159142df0a01665ca6115227c767d2775f27c2ea4e944a47b4a"
     }
   },
   "installed": {
     "align-agent-instructions": {
       "bundle": "local",
       "directory": "align-agent-instructions",
-      "hash": "472f2631cc1843fbb7eb6de46d44a4f124a1a9bf1cee5739fdb0af590190d1d1"
+      "hash": "e9c6dff6248ef6fb02747e0320e9cfe40aebbee49ca627c7e5b2bf30b8aba38a"
     },
     "disk-cleanup": {
       "bundle": "local",
@@ -63,7 +63,7 @@
     "mise-diff": {
       "bundle": "local",
       "directory": "mise-diff",
-      "hash": "4331f5af38220452836e082f01c9e8e4ff6bc4436d539968b09380142f80bbcd"
+      "hash": "034170a95035e276d9fbfb6b8fd47daa6798776de7dc096a89bb223162c2cc74"
     },
     "neovim": {
       "bundle": "local",

@@ -1,6 +1,6 @@
 # Verification
 
-Documentation-only edits need the documentation checks. Real-home applies, service operations, and host bootstrap require explicit user authorization.
+Documentation-only edits need the documentation checks. A request to change something in dots authorizes fixing, verifying, landing and rolling out that change on this machine unless the user says hold. Use the narrowest rollout step that delivers it. A request to inspect or advise authorizes no rollout. Other real-home applies, service operations, and host bootstrap require explicit user authorization.
 
 ## Documentation
 

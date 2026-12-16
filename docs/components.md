@@ -22,14 +22,20 @@ Preserve the dependency order: on `dev`, bootstrap requires a connected Tailscal
 
 The [home group](../.mise/conf.d/dotfiles.toml) includes untracked filesystem entries; Git-manifest groups deploy only indexed files. Stage additions before previewing them. Linked-file edits are immediate; additions and renames need another apply. Ordinary wildcard commands do not reconcile removals: retire the old target with an authorized `mise dot unapply ~/.local/bin/<old-command>` while its declaration and source still exist.
 
+Codex skips a symlinked `SKILL.md`, so the [`agents-skills` group](../.mise/conf.d/dotfiles.toml) copies all of `home/.agents/skills`, including untracked files, into `~/.agents/skills`. The home group excludes that tree. Host-local skills stay beside the copies, and the Claude skill directories remain links.
+
+Source edits reach the installed copies at the next apply. `mise run link` adds new files. Without a terminal, it stops before replacing an earlier link or a changed copy, and `--yes` on `mise run` does not reach the apply inside the task. Review `mise dot diff "$HOME/.agents/skills"`, then run `mise dot apply --yes "$HOME/.agents/skills"`. This overwrites edits made to the installed copies.
+
+A plain apply keeps installed files that were removed or renamed in the source. Remove them by name, or use `mise dot apply --prune`. Pruning accepts no target and applies every declaration, so read its `--dry-run` output first.
+
 Keep destination directories real so application-owned credentials, sessions, and metadata survive deployment.
 
-[Global agent instructions](../templates/agents/README.md) share a Markdown base rendered by mise. `mise run link` applies the three generated global files alongside symlinks; Pi keeps its session-dependent Nunjucks rules in place.
+[Global agent instructions](../templates/agents/README.md) share a Markdown base rendered by mise. `mise run link` applies the Claude and Pi global files and Codex's `developer_instructions` alongside symlinks; Pi keeps its session-dependent Nunjucks rules in place.
 
 Settings have deliberately different ownership:
 
 - Claude renders [one base](../templates/claude-settings.base.json) into two whole owned files: [personal](../templates/claude-settings-personal.json.tera) `~/.config/claude/settings.json` on every profile, and [work](../templates/claude-settings.json.tera) `~/.claude/settings.json`, declared only on `work` for `cl` under `~/pb`. Off `work`, the [baseline environment](../config/env/base.sh) sets `CLAUDE_CONFIG_DIR` to `~/.config/claude`, so launchers that bypass `cl`, such as Paseo, share it and `~/.claude` is unused. Only work applies the Workfiles overlay, which overrides ordinary keys, but permission lists are unioned: overlays can add permissions, not revoke base permissions. Malformed overlays fail. Each config dir receives the `claude/` files, skills, and `CLAUDE.md`.
-- [Codex](../templates/codex-config.toml) merges owned keys, preserves target-only keys, and replaces arrays. Removing a source key does not delete the target key.
+- [Codex](../templates/codex-config.toml) merges owned keys, preserves target-only keys, and replaces arrays. Removing a source key does not delete the target key. A separate `instructions` merge owns only `developer_instructions`, rendered from the [Codex instruction template](../templates/agents/codex.toml.tera), so either edit can be applied without the other.
 - [Paseo](paseo.md#config-ownership) merges selected settings on `dev`; authentication, features, and terminal and agent profiles stay in the local file.
 
 [Claude mods](../mods/README.md) are plugins of the folder marketplace `dots`, enabled by the same base settings and read in place from `~/dev/dots/mods`: edit, then `/reload-plugins`. The marketplace path is fixed to that checkout, as the `agents` marketplace's is to its own. They run in the engine's sandbox, so they are not Oven commands.

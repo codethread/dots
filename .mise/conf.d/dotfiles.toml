@@ -4,6 +4,14 @@
 root = "../../home"
 target = "~"
 mode = "symlink-each"
+exclude = [".agents/skills/**"]
+
+# Codex skips a symlinked SKILL.md, so global skills deploy as regular files.
+# Directory copy is additive and leaves host-local skills beside them.
+[dotfile_groups.agents-skills]
+root = "../../home/.agents/skills"
+target = "~/.agents/skills"
+mode = "copy"
 
 [dotfile_groups.config]
 root = "../../config"
