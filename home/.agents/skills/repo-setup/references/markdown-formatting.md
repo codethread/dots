@@ -6,7 +6,7 @@ Produce a repository with a documented Markdown format command and pre-commit fo
 
 Inspect the existing formatter, Markdown support, scripts, package workflow, staged-file handling, and hooks before selecting tools.
 
-- Extend a suitable existing formatter. If none exists, prefer Oxfmt as a development dependency through the repository's package manager.
+- Extend a suitable existing formatter. If none exists, prefer Oxfmt.
 - Reuse the existing pre-commit framework and preserve unrelated checks. If it already handles staged paths and re-staging directly, integrate the formatter there rather than adding a staged-file runner.
 - Reuse an existing staged-file runner when present. Add lint-staged only when the existing hook setup cannot meet the staged-formatting outcome; add Husky only when there is no existing hook framework or configured hooks path.
 - If there is no usable package workflow, offer Bun. Before initializing package tooling or changing manager/workspace arrangements, follow [Existing Node tooling and workspaces](node-workspaces.md) and settle those choices. Do not introduce a second manager or lockfile just for formatting.
@@ -14,15 +14,15 @@ Inspect the existing formatter, Markdown support, scripts, package workflow, sta
 
 ## Read the selected tools' guidance
 
-Load available tool-owned skills, then consult the selected tools' current CLI help and official documentation. For the preferred additions, start with [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), [lint-staged](https://github.com/lint-staged/lint-staged#readme), and [Husky](https://typicode.github.io/husky/), loading only what the chosen path needs. Use the repository's established package invocation to access each selected CLI's `--help`; do not install an unselected tool just to inspect it.
+For Oxfmt setup, read `setup oxfmt` from the Hub CLI in the router. Load available tool-owned skills and consult CLI help and official documentation for the selected tools, such as [Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html) for supported file patterns, or [lint-staged](https://github.com/lint-staged/lint-staged#readme) and [Husky](https://typicode.github.io/husky/) for hook mechanics. Use the repository's established package invocation to access each selected CLI's `--help`; inspect only the tools the chosen path needs.
 
-Follow those sources for installation, configuration, supported file patterns, hook activation, lifecycle integration, and verification procedures. Confirm the selected formatter distribution supports Markdown and the selected versions meet runtime requirements. For new additions, prefer current releases; report runtime conflicts rather than silently choosing older versions. Do not copy package manifests, formatter schemas, hook scripts, or flag explanations into this reference.
+Follow the selected tools' guidance for the remaining formatter and hook setup, including activation and lifecycle integration. Confirm Markdown support and runtime compatibility. For additions outside the recipe, prefer current releases. Report runtime conflicts rather than silently choosing older versions.
 
 ## Repository-setup decisions
 
-Keep existing style and exclusions. For a new Oxfmt setup, prefer tabs with four-column width and unwrapped prose; translate those preferences through the current configuration documentation. Preserve meaningful package metadata without retaining initialization placeholders that misdescribe a non-JavaScript repository.
+Keep existing style and exclusions. Preserve meaningful package metadata without retaining initialization placeholders that misdescribe a non-JavaScript repository.
 
-Expose a repository-wide format command and, when useful, a non-writing check command. Keep hook activation reproducible through the established setup entrypoint. Preserve unrelated lifecycle commands, existing partial-staging behavior, and path-limited commit behavior.
+For other formatters, expose a repository-wide format command and, when useful, a non-writing check command. Keep hook activation reproducible through the established setup entrypoint. Preserve unrelated lifecycle commands, existing partial-staging behavior, and path-limited commit behavior.
 
 ## Required outcomes
 

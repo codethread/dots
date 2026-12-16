@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Use this skill as a routing layer. Read only the references needed for the requested setup; do not treat a partial setup request as permission to apply every recipe.
 
-If not specific request is made, present the options to the user. Study the existing codebase first to gain context on the likely change the user wants before offering redundant recipes.
+If no specific request is made, inspect the repository first, then offer only the options relevant to its current setup.
 
 ## Maintaining this skill
 
@@ -23,6 +23,7 @@ When editing `repo-setup` itself (this router or any supporting file), you must 
 | Install, migrate, or author repository skills with Skillbox | [Skills with Skillbox](references/skillbox.md) |
 | Pin tools or provide repeatable project bootstrap with `mise run` | [Tooling and bootstrap with mise](references/mise-bootstrap.md) |
 | Assess or migrate Node tooling, or consolidate maintained packages into workspaces | [Existing Node tooling and workspaces](references/node-workspaces.md) |
+| Set up an approved Oxlint integration | [Hub recipes](#hub-recipes) (`oxlint`) |
 | Add a Markdown format command and format-on-commit | [Markdown formatting](references/markdown-formatting.md) |
 | Adopt or configure Botlake for repository agent workflows | [Botlake integration](references/botlake.md) |
 
@@ -33,6 +34,21 @@ For combined requests:
 - Settle package-manager and workspace decisions before wiring bootstrap, CI, or formatting commands to them.
 - Read the shared-instructions reference when another change requires updating repository instructions, and the Skillbox reference when it changes skill installation or discovery.
 - Follow every applicable reference's validation steps, not just this entrypoint's completion checks.
+
+## Hub recipes
+
+See `$HOME/dev/projects/hub/packages/recipes/README.md` for choosing recipes and declaring them in `hub.yaml`.
+
+For an approved Bun workspace, Oxlint, or Oxfmt setup, read the matching recipe from the dev Hub checkout before editing. Run only the commands for the selected tools; `setup` prints guidance without changing the repository.
+
+```sh
+hub_cli="$HOME/dev/projects/hub/packages/recipes/src/cli.ts"
+bun "$hub_cli" setup bun-monorepo
+bun "$hub_cli" setup oxlint
+bun "$hub_cli" setup oxfmt
+```
+
+If the Hub CLI is unavailable, report the blocker for the selected recipe. For a checkout that declares recipes, run `bun "$hub_cli" lint --checkout "$PWD"` from its root and require a managed result with `ok: true` and no issues. This checks recipe drift, not the repository's own checks or hook behavior.
 
 ## Host setup references
 

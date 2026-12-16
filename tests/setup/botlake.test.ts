@@ -22,12 +22,11 @@ test("Homebrew provisions the CLIs used by the supervisor", async () => {
 });
 
 test.each([
-	["dev", "hub"],
-	["work", "botlake"],
-])("%s dashboard starts and selects %s", async (profile, project) => {
+	["dev", '"$HOME/dev/projects/hub"'],
+	["work", '"$HOME/pb/adam.hall/workfiles"'],
+])("%s dashboard starts and selects %s", async (profile, workspace) => {
 	const source = await Bun.file(new URL(`.mise/conf.d/botlake-ui.${profile}.toml`, root)).text();
 	const {daemons} = Bun.TOML.parse(source) as {daemons: Record<string, {init: string; run: string}>};
-	const workspace = `"$HOME/dev/projects/${project}"`;
 	const initEnv = profile === "dev" ? "MISE_ENV=dev " : "";
 	expect(daemons["botlake-ui"]?.init).toBe(`${initEnv}${botlake} lake start --workspace ${workspace}`);
 	expect(daemons["botlake-ui"]?.run).toContain('PATH="/opt/homebrew/opt/botlake/bin:');

@@ -20,7 +20,7 @@
 		"@codethread/cli-changelog": "github:codethread/cli-changelog#c457e0a28686ce6349ce0956b1375635d53148d8",
 		"@codethread/skillbox": "0.7.0",
 		"@types/bun": "^1.4.4",
-		"oxfmt": "^0.70.0",
+		"oxfmt": "0.82.0",
 		"typescript": "^5.9.3",
 		"zod": "^4.6.7"
 	},
