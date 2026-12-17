@@ -8,6 +8,7 @@ dotfiles.root = "."
 [vars]
 require_tailscale = false
 service_profile = ""
+workfiles = ""
 git_maintenance_repositories = ""
 botlake_ui_enabled = "false"
 claude_enable_notify = false
@@ -60,6 +61,9 @@ SYNCENGINE_PATH="{{ vars.syncengine_path }}" \
 BOTLAKE_UI_ENABLED="{{ vars.botlake_ui_enabled }}" \
 mise exec -- "{{ config_root }}/boot/setup.sh"
 '''
+# Only reviewed tasks provide the digest. Raw and cold bootstrap need no Oven runner.
+pre-dotfiles = '{% if env.DOTS_REVIEW is defined %}bun "{{ config_root }}/oven/scripts/setup.ts" check{% endif %}'
+
 # The cask only links the CLI; first use installs skills unless declined.
 # v0.15.5+ honors this choice across upgrades. SKIP_SETUP only affects curl installs.
 # https://github.com/zenbu-labs/terminal-browser/blob/v0.15.5/cli/src/setup.ts
@@ -82,31 +86,42 @@ rm -f \
 # Start after native LaunchAgents load; preserve any external supervisor.
 post-tools = 'BOTLAKE_PROFILE="{{ vars.service_profile }}" "{{ config_root }}/boot/start-botlake.sh"'
 
-# Native bootstrap owns preview/status/update; tasks cover repo-specific workflows.
+# Only the reviewer gets a terminal. Mise still owns bootstrap and dotfile writes.
 [tasks.default]
 description = "Apply full workstation setup"
 depends = ["install"]
-run = "mise bootstrap --yes"
+quiet = true
+raw = true
+env.DOTS_WORKFILES = "{{ vars.workfiles }}"
+run = "bun oven/scripts/setup.ts default"
 
 [tasks.update]
 description = "Update repositories and apply full workstation setup"
 depends = ["install"]
-run = "mise bootstrap --yes --update"
+quiet = true
+raw = true
+env.DOTS_WORKFILES = "{{ vars.workfiles }}"
+run = "bun oven/scripts/setup.ts update"
 
 [tasks.install]
 description = "Install locked repository workspace dependencies"
 dir = "{{ config_root }}"
-run = "bun install --frozen-lockfile"
+quiet = true
+# --silent also hides frozen lockfile errors. Keep stderr.
+run = "bun install --frozen-lockfile > /dev/null"
 
 [tasks.link]
 description = "Apply repository-managed symlinks, global skills, and global agent instructions"
+depends = ["install"]
+quiet = true
+raw = true
 # ~/.claude is declared only on work (mise.work.toml, dotfiles.work.toml).
 run = '''
 set --
 if [ "$MISE_ENV" = work ]; then
   set -- "$HOME/.claude" "$HOME/.claude/skills" "$HOME/.claude/CLAUDE.md"
 fi
-mise dot apply \
+bun oven/scripts/setup.ts link \
   "$HOME" \
   "$HOME/.config" \
   "$HOME/.pi" \

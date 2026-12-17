@@ -1,6 +1,6 @@
 # Relative sources resolve from this fragment; anchor checkout paths explicitly.
 # Keep real destination directories so application-owned files remain local.
-[dotfile_groups.home]
+[dotfile_groups.dots-home] # Groups sharing a target need distinct IDs across checkouts.
 root = "../../home"
 target = "~"
 mode = "symlink-each"

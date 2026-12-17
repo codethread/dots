@@ -36,4 +36,7 @@ fi
 # Existing checkouts are local input: no auth check, pull, reset, or clean.
 cd "$checkout"
 mise trust "$checkout"
+if [ -n "${DOTS_REVIEW:-}" ]; then
+  exec bun "$DOTFILES/oven/scripts/setup.ts" workfiles
+fi
 exec mise bootstrap --skip-dirty

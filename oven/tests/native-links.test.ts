@@ -1,7 +1,7 @@
 import {afterAll, beforeAll, expect, test} from "bun:test";
 import {lstat, mkdtemp, readdir, realpath, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
-import {delimiter, dirname, join} from "node:path";
+import {dirname, join} from "node:path";
 
 const commandNames = [
 	"bra",
@@ -28,14 +28,6 @@ const xdgConfigHome = join(temporaryHome, ".config");
 const xdgDataHome = join(temporaryHome, ".local", "share");
 const xdgCacheHome = join(temporaryHome, ".cache");
 const xdgStateHome = join(temporaryHome, ".local", "state");
-const gitCommonDirectory = Bun.spawnSync(
-	["git", "-C", repositoryRoot, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-	{stdout: "pipe", stderr: "pipe"},
-);
-if (gitCommonDirectory.exitCode !== 0) {
-	throw new Error(`Failed to locate the shared Git directory: ${gitCommonDirectory.stderr}`);
-}
-const durableRepositoryRoot = dirname(gitCommonDirectory.stdout.toString().trim());
 
 const miseEnvironment = {
 	PATH: process.env.PATH,
@@ -45,10 +37,11 @@ const miseEnvironment = {
 	XDG_DATA_HOME: xdgDataHome,
 	XDG_STATE_HOME: xdgStateHome,
 	MISE_CACHE_DIR: join(xdgCacheHome, "mise"),
+	MISE_CEILING_PATHS: dirname(repositoryRoot),
 	MISE_CONFIG_DIR: join(xdgConfigHome, "mise"),
 	MISE_DATA_DIR: join(xdgDataHome, "mise"),
 	MISE_STATE_DIR: join(xdgStateHome, "mise"),
-	MISE_TRUSTED_CONFIG_PATHS: [repositoryRoot, durableRepositoryRoot].join(delimiter),
+	MISE_TRUSTED_CONFIG_PATHS: repositoryRoot,
 };
 
 let apply: ReturnType<typeof Bun.spawnSync>;

@@ -15,6 +15,14 @@ curl -fsSL https://raw.githubusercontent.com/codethread/dots/main/boot/boot.sh |
 
 [Botlake operations](docs/botlake.md) describes the Homebrew CLI and mise-managed supervisor, including upgrades and restarts. On dev, the startup hook and dashboard use the Hub lake.
 
+## Update an installed workstation
+
+From the dots checkout, run `mise run` for full setup, `mise run update` to update repositories too, or `mise run link` for links, copied skills and global agent instructions only.
+
+Review the rendered dotfile changes in your terminal. Full setup on Work includes the existing Workfiles checkout in the same review. Answer **Yes** to continue. **No**, cancellation or a missing terminal stops setup if there are changes. A clean diff needs no confirmation.
+
+Use `DOTS_VERBOSE=1 mise run update` for full live output. See [what the review covers](docs/components.md#dotfile-review) before retrying a stopped run.
+
 ## Checkout development
 
 With mise installed and this checkout trusted, run `mise run setup:repo` from the repository root to install the root Bun workspace (including Oven) and activate `.githooks`. Unlike the default `mise run`, this does not converge the workstation. See [verification](docs/verification.md) for required checks; `mise run build` also checks repository setup and Claude mods.

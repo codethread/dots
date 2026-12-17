@@ -20,11 +20,23 @@ Mise owns declarative state; [setup](../boot/setup.sh) prepares dependencies tha
 
 Preserve the dependency order: on `dev`, bootstrap requires a connected Tailscale client at `/usr/local/bin/tailscale` before installing Ruby or Homebrew packages. Install and connect Tailscale before bootstrapping `dev`; `personal` and `work` do not require it. Check PAM safety before packages, install the remaining tools before repositories, and finish repository builds, links, and daemon registration before dotfiles and LaunchAgents. Moving preparation to the final bootstrap task is too late. Failed phases leave earlier changes applied.
 
-The [home group](../.mise/conf.d/dotfiles.toml) includes untracked filesystem entries; Git-manifest groups deploy only indexed files. Stage additions before previewing them. Linked-file edits are immediate; additions and renames need another apply. Ordinary wildcard commands do not reconcile removals: retire the old target with an authorized `mise dot unapply ~/.local/bin/<old-command>` while its declaration and source still exist.
+### Dotfile review
 
-Codex skips a symlinked `SKILL.md`, so the [`agents-skills` group](../.mise/conf.d/dotfiles.toml) copies all of `home/.agents/skills`, including untracked files, into `~/.agents/skills`. The home group excludes that tree. Host-local skills stay beside the copies, and the Claude skill directories remain links.
+After installing locked workspace dependencies, `mise run`, `mise run update` and `mise run link` show the native `mise dot diff` for their targets. Treat the output as private: templates can run commands and the diff can include local settings. If anything differs, the [reviewer](../oven/scripts/setup.ts) asks once before starting bootstrap or applying links. Pressing Enter declines. Neither `--yes` nor CI bypasses review. Without a terminal, changes stop the run without printing the patch.
 
-Source edits reach the installed copies at the next apply. `mise run link` adds new files. Without a terminal, it stops before replacing an earlier link or a changed copy, and `--yes` on `mise run` does not reach the apply inside the task. Review `mise dot diff "$HOME/.agents/skills"`, then run `mise dot apply --yes "$HOME/.agents/skills"`. This overwrites edits made to the installed copies.
+Full setup checks the dots diff again just before the dotfiles phase. On Work it also checks Workfiles again before handing off to its bootstrap. If the checkout was missing and cloning it reveals changes, or if a diff changed since review, rerun to see the new diff. `link` checks only its listed dots targets and never runs Workfiles.
+
+This is not a transaction. The diff covers what mise renders, not every operation inside a group, other bootstrap phases or later changes to the files. Earlier phases stay applied on failure. Direct `mise bootstrap`, `mise dot apply` and cold installation keep their native behavior.
+
+### Deployment targets
+
+The [`dots-home` group](../.mise/conf.d/dotfiles.toml) shares its target with Workfiles. Keep their group IDs distinct: mise tracks links by group and target, so reusing an ID can remove the other checkout's links.
+
+`dots-home` includes untracked filesystem entries; Git-manifest groups deploy only indexed files. Stage additions before previewing them. Linked-file edits are immediate; additions and renames need another apply. Ordinary wildcard commands do not reconcile removals: retire the old target with an authorized `mise dot unapply ~/.local/bin/<old-command>` while its declaration and source still exist.
+
+Codex skips a symlinked `SKILL.md`, so the [`agents-skills` group](../.mise/conf.d/dotfiles.toml) copies all of `home/.agents/skills`, including untracked files, into `~/.agents/skills`. `dots-home` excludes that tree. Host-local skills stay beside the copies, and the Claude skill directories remain links.
+
+Use `mise run link` to add new skills and refresh installed copies. Applying a changed copy overwrites edits made to the installed file.
 
 A plain apply keeps installed files that were removed or renamed in the source. Remove them by name, or use `mise dot apply --prune`. Pruning accepts no target and applies every declaration, so read its `--dry-run` output first.
 
