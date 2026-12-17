@@ -29,6 +29,16 @@ MISE_ENV=dev ./boot/start-botlake.sh
 
 The hook starts the managed supervisor unless an external supervisor already owns the socket. Only `dev` also starts `~/dev/projects/hub`. The dev dashboard independently starts and selects Hub; the work dashboard still starts and selects `~/dev/projects/botlake` for Tasks. Personal has no dashboard. Dots does not set `BOTLAKE_UI_MR_WORKSPACE`; preserve independent overrides. Before a future work UI upgrade, verify its Botlake Tasks lake remains available and explicitly configure a work-owned MR/seat lake if the old UI checkout lake is retiring. Do not point work at the dev Hub as a fallback.
 
+## Dev-only dialogue capture cutover
+
+The shared Botlake pins for Codex, Claude and Pi do not opt a machine in. Do this only on the authorized dev Mac, after verifying the installed `plugins-v0.5.0` release and that the installed Agents fallbacks recognize the opt-in marker.
+
+In the dev Mac's local Codex config (`$CODEX_HOME/config.toml`, normally `~/.config/codex/config.toml`), set `enabled = false` under `[plugins."codex-harness@agents"]`. The [shared merge](components.md#deployment-targets) no longer owns that entry and will preserve the local setting. Keep `harness@agents` enabled: it is the fallback when Identity capture is off. With the marker absent, submit a synthetic prompt in a fresh Codex session and confirm the fallback writes it once.
+
+To opt in, create an empty regular, non-symlink file at `${XDG_STATE_HOME:-$HOME/.local/state}/botlake/dialogue.enabled`. Use the same absolute, user-owned state directory the harnesses use; do not deploy or sync the marker. In fresh Codex, Claude and Pi sessions, submit a synthetic prompt and confirm that each is recorded once by Botlake Identity. The Agents fallbacks yield while the marker is present.
+
+To roll back, remove only the marker and verify that the Agents fallbacks write again. Leave the obsolete Codex plugin disabled to avoid duplicate records. If rolling back the plugin pins too, remove the marker before restoring and refreshing the previous pins. Keep existing dialogue JSONL files and native session logs intact. No Botlake supervisor restart is needed.
+
 ## Dev dashboard cutover without a supervisor restart
 
 Use this procedure only on the authorized dev host. Start from the durable `~/dev/dots` checkout with the new declaration, a built UI version that defaults MR and seats to its selected workspace, and a running **mise-owned** supervisor and UI already registered under the `dev` profile. This is not a profile switch. Have the approved Hub checkout and any migrated data in place, with the expected extensions. Check the UI's managed environment: if `BOTLAKE_UI_MR_WORKSPACE` still names a retiring lake, update or remove that override at its source before the cutover. Leave intentional independent owners alone. Preserve the previous UI declaration, build and environment for rollback.

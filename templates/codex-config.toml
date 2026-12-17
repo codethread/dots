@@ -48,9 +48,6 @@ enabled = true
 [plugins."harness-skills@agents"]
 enabled = true
 
-[plugins."codex-harness@agents"]
-enabled = true
-
 [plugins."harness@agents"]
 enabled = true
 
@@ -119,7 +116,7 @@ enabled = false
 [marketplaces.botlake]
 source_type = "git"
 source = "https://github.com/codethread/botlake.git"
-ref = "plugins-v0.4.0"
+ref = "plugins-v0.5.0"
 
 [marketplaces.agents]
 source_type = "git"
