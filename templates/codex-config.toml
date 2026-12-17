@@ -48,9 +48,6 @@ enabled = true
 [plugins."harness-skills@agents"]
 enabled = true
 
-[plugins."codex-harness@agents"]
-enabled = true
-
 [plugins."harness@agents"]
 enabled = true
 
