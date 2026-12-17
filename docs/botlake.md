@@ -31,13 +31,13 @@ The hook starts the managed supervisor unless an external supervisor already own
 
 ## Dev-only dialogue capture cutover
 
-The shared Botlake pins for Codex, Claude and Pi do not opt a machine in. Do this only on the authorized dev Mac, after verifying the installed `plugins-v0.5.0` release and that the installed Agents fallbacks recognize the opt-in marker.
+The shared Botlake pins for Codex, Claude and Pi do not opt a machine in. Do this only on the authorized dev Mac, after verifying the installed `plugins-v0.5.0` release and that the installed Agents release no longer writes dialogue. Keep the Claude `harness@agents` plugin enabled for window titles only.
 
-In the dev Mac's local Codex config (`$CODEX_HOME/config.toml`, normally `~/.config/codex/config.toml`), set `enabled = false` under `[plugins."codex-harness@agents"]`. The [shared merge](components.md#deployment-targets) no longer owns that entry and will preserve the local setting. Keep `harness@agents` enabled: it is the fallback when Identity capture is off. With the marker absent, submit a synthetic prompt in a fresh Codex session and confirm the fallback writes it once.
+In the dev Mac's local Codex config (`$CODEX_HOME/config.toml`, normally `~/.config/codex/config.toml`), remove any `[plugins."harness@agents"]` and `[plugins."codex-harness@agents"]` sections. The [shared merge](components.md#deployment-targets) no longer owns either section and preserves target-only keys, so applying it alone does not remove installed entries. Keep the Agents marketplace and its other plugins.
 
-To opt in, create an empty regular, non-symlink file at `${XDG_STATE_HOME:-$HOME/.local/state}/botlake/dialogue.enabled`. Use the same absolute, user-owned state directory the harnesses use; do not deploy or sync the marker. In fresh Codex, Claude and Pi sessions, submit a synthetic prompt and confirm that each is recorded once by Botlake Identity. The Agents fallbacks yield while the marker is present.
+To opt in, create an empty regular, non-symlink file at `${XDG_STATE_HOME:-$HOME/.local/state}/botlake/dialogue.enabled`. Use the same absolute, user-owned state directory the harnesses use; do not deploy or sync the marker. In fresh Codex, Claude and Pi sessions, submit a synthetic prompt and confirm that each is recorded once by Botlake Identity.
 
-To roll back, remove only the marker and verify that the Agents fallbacks write again. Leave the obsolete Codex plugin disabled to avoid duplicate records. If rolling back the plugin pins too, remove the marker before restoring and refreshing the previous pins. Keep existing dialogue JSONL files and native session logs intact. No Botlake supervisor restart is needed.
+To stop capture, remove the marker. There is no legacy fallback. Do not migrate or reimport legacy capture logs or native session logs; leave native session logs untouched. No Botlake supervisor restart is needed for this cutover.
 
 ## Dev dashboard cutover without a supervisor restart
 
