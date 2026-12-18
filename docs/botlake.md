@@ -71,7 +71,11 @@ If verification fails, restore the previous UI build, environment and declaratio
 
 ## Upgrade and restart
 
-**A supervisor restart terminates all its managed processes, including agents, and clears its active lakes.** Arrange a quiet window first. A lake-only restart is different: use `botlake lake restart --workspace /absolute/workspace` for lake configuration changes, without replacing the supervisor.
+**A supervisor restart terminates all its managed processes, including agents, and clears its active lakes.** Arrange a quiet window and run the upgrade from a terminal outside Botlake's managed agents.
+
+For lake configuration changes, `botlake lake restart --workspace /absolute/workspace` reloads a lake without replacing the supervisor. With both the CLI and supervisor on v0.5.0 or later, it keeps the lake's launch environment. Use `--replace-env` only when you want to replace that environment with the caller's entire environment.
+
+Direct `botlake` stop and restart commands check the serving home reported by `botlake status` against the selected `BL_HOME` (default `~/.botlake`). For an older supervisor that doesn't report its home, an operator who verifies the target independently can pass `--allow-default-home`; this cannot override a reported mismatch. The managed Pitchfork restart below doesn't need that flag.
 
 For an authorized dev CLI upgrade, use this Bash recipe in one shell. Record the active lakes for inspection, not automatic replay:
 
@@ -84,8 +88,12 @@ printf '%s\n' "$lakes" | jq -r '.[].path'
 brew upgrade codethread/botlake/botlake
 mise -E dev daemons restart botlake-supervisor botlake-ui
 MISE_ENV=dev "$botlake" lake start --workspace "$HOME/dev/projects/hub"
+"$botlake" --version
+"${botlake%/*}/bl" --version
 "$botlake" status
 ```
+
+Verify that both `cli_version` values and the running `botlakeVersion` match the intended release. Check `botlake lake list` for the expected active lakes.
 
 For a restart without an upgrade, omit the `brew upgrade` line. On work, use `mise -E work daemons restart botlake-supervisor botlake-ui` without starting Hub. On personal, restart only `botlake-supervisor`. This does not restore terminated agent sessions or other processes. Start any intentionally active isolated lake separately only after verifying its current owner and configuration. Do not replay the saved list: it may contain retired personal lakes.
 
