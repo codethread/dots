@@ -113,7 +113,7 @@ enabled = false
 [marketplaces.botlake]
 source_type = "git"
 source = "https://github.com/codethread/botlake.git"
-ref = "plugins-v0.5.0"
+ref = "plugins-v0.6.0"
 
 [marketplaces.agents]
 source_type = "git"
