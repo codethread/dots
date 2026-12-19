@@ -1,4 +1,3 @@
-{#- Personal config (~/.config/claude): the shared base without the work overlay, rendered by
-   claude-settings. See templates/claude-settings.json.tera for the work render. exec runs from
+{#- Personal config (~/.config/claude): the shared base, rendered by claude-settings. exec runs from
    .mise/conf.d, the declaring fragment, so the command path is relative to it. -#}
 {{- exec(command="../../home/.local/bin/claude-settings --config-dir '~/.config/claude'") }}

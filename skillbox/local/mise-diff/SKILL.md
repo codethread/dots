@@ -14,7 +14,7 @@ Requires mise 2026.10.4+, Bun, `patch`, and `diff`. Run the helper directly: a r
 
 ```nu
 .agents/skills/mise-diff/scripts/mise-dot-diff
-.agents/skills/mise-diff/scripts/mise-dot-diff ~/.claude/settings.json
+.agents/skills/mise-diff/scripts/mise-dot-diff ~/.config/claude/settings.json
 .agents/skills/mise-diff/scripts/mise-dot-diff templates/codex-config.toml
 .agents/skills/mise-diff/scripts/mise-dot-diff ~/.config/codex/config.toml/shared
 ```
@@ -55,20 +55,20 @@ Tables merge recursively. Target-only keys, comments, and untouched TOML formatt
 
 `--pull` is unnecessary for unrelated live keys and is **not supported for merge entries**. To keep a live edit to a managed key, update that key in the source explicitly before applying. Do not capture the entire live Codex file into the shared source: that would claim machine-local state and potentially secrets. There is no automatic reverse sync.
 
-## Claude: pull live JSON template edits
+## Pull live JSON template edits
 
 Whole-file templates still overwrite application edits. Capture wanted live changes into the overlay before applying:
 
 ```nu
-.agents/skills/mise-diff/scripts/mise-dot-diff --pull ~/.claude/settings.json
+.agents/skills/mise-diff/scripts/mise-dot-diff --pull --into OVERLAY.json TEMPLATE_TARGET
 # After reviewing and obtaining write authorization:
-.agents/skills/mise-diff/scripts/mise-dot-diff --pull --write ~/.claude/settings.json
-mise dot apply ~/.claude/settings.json
+.agents/skills/mise-diff/scripts/mise-dot-diff --pull --write --into OVERLAY.json TEMPLATE_TARGET
+mise dot apply TEMPLATE_TARGET
 ```
 
 `--pull` handles one whole-file JSON-object template. It prints differing or additional live values, merges them into the overlay, and reports template-owned keys absent from live (apply restores those; edit the template to remove them). Arrays replace wholesale in the pulled overlay; the template then unions `permissions` lists with its base, so a pulled permission list is harmless but redundant—trim it to the additions. `--write` saves the overlay; without it nothing persistent is written.
 
-Claude's work template (`~/.claude/settings.json`, declared only on `work`) defaults to `~/.config/claude/settings-overlay.json`; the personal `~/.config/claude/settings.json` reads no overlay. Other JSON templates require `--into FILE` and must already consume that overlay; choosing a path does not wire it into the template. Malformed JSON fails visibly. Never use `mise dot add` on a template: it copies the rendered output over the source. For copy-mode entries, `mise dot add TARGET` is the native capture operation.
+JSON templates require `--into FILE` and must already consume that overlay; choosing a path does not wire it into the template. Dots' own Claude render (`~/.config/claude/settings.json`) reads no overlay. Malformed JSON fails visibly. Never use `mise dot add` on a template: it copies the rendered output over the source. For copy-mode entries, `mise dot add TARGET` is the native capture operation.
 
 ## Present the result
 
@@ -78,7 +78,7 @@ Claude's work template (`~/.claude/settings.json`, declared only on `work`) defa
 
 ## Caveats
 
-- `status` and `diff` can execute trusted template functions. Claude's template shells out to `jq` and reads its overlay. A preview does not apply files, but is not inert.
+- `status` and `diff` can execute trusted template functions. Claude's templates run `claude-settings`, which reads the shared base. A preview does not apply files, but is not inert.
 - `mise dot diff` exits 0 even when content differs; inspect its output. Template `--dry-run` skips rendering, so use `diff` for an exact preview.
 - Keep the same `MISE_ENV` and uncommitted `mise.local.toml` selection as the intended apply.
 - History commands (`mise dot track`, `save`, `history`, `rollback`, `undo`) operate on live-file checkpoints, not reverse synchronization into merge sources.

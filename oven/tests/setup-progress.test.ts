@@ -1,7 +1,7 @@
 import {expect, test} from "bun:test";
 import {createSetupProgress} from "../shared/setup-progress";
 
-test("summarizes a dots update and the nested Workfiles bootstrap", () => {
+test("summarizes a bootstrap update", () => {
 	const lines: string[] = [];
 	const progress = createSetupProgress((line) => lines.push(line));
 	const transcript = `mise bootstrap: package plugins
@@ -49,24 +49,7 @@ mise bootstrap: tools
 mise bootstrap: post-tools hooks
 mise bootstrap: plugin packages
 mise bootstrap: post-packages hooks
-mise bootstrap: final hooks
-Workfiles
-mise bootstrap: system packages
-mise brew: 10 package(s) already installed
-mise bootstrap: post-packages hooks
-mise bootstrap: system files
-mise bootstrap: repos
-mise repos: 1 repo(s) already current
-mise bootstrap: post-repos hooks
-[install] $ bun install --frozen-lockfile
-mise files: applied ~/.config/mise
-mise bootstrap: dotfiles
-mise files: applied ~/.work.nu, ~/.config/git, ~/.config/nushell, ~/.config/zsh, ~/.local/bin, ~/pb
-mise bootstrap: dotfile edits
-mise bootstrap: post-dotfiles hooks
-mise bootstrap: launchd agents
-mise bootstrap: tools
-mise bootstrap: running \`bootstrap\` task`;
+mise bootstrap: final hooks`;
 	for (const line of transcript.split("\n")) progress.line(line);
 
 	expect(lines).toEqual([
@@ -83,15 +66,6 @@ mise bootstrap: running \`bootstrap\` task`;
 		"mise edits: applied ~/.config/codex/config.toml (merge:shared)",
 		"› System & services",
 		"› Tools",
-		"Workfiles",
-		"  › Packages",
-		"  › Repositories",
-		"  › Builds & setup",
-		"  mise files: applied ~/.config/mise",
-		"  › Dotfiles",
-		"  mise files: applied ~/.work.nu, ~/.config/git, ~/.config/nushell, ~/.config/zsh, ~/.local/bin, ~/pb",
-		"  › System & services",
-		"  › Tools",
 	]);
 	expect(progress.warningCount).toBe(2);
 });

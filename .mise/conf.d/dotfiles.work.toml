@@ -10,7 +10,3 @@ exclude = ["**/_?*/**", ".gitignore", "README.md", "settings.json", "settings.lo
 [dotfiles."~/.claude/skills"]
 source = "../../home/.agents/skills"
 mode = "symlink-each"
-
-[dotfiles."~/.claude/settings.json"]
-source = "../../templates/claude-settings.json.tera"
-mode = "template"

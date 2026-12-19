@@ -3,17 +3,13 @@ import {chmod, mkdir, mkdtemp, rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {dirname, join} from "node:path";
 
-const runner = join(import.meta.dir, "../scripts/setup.ts");
 const reviewed = join(import.meta.dir, "../bin/mise-reviewed.ts");
 let home: string;
-let workfiles: string;
 let project: string;
 
 beforeEach(async () => {
 	home = await mkdtemp(join(tmpdir(), "oven-setup-"));
-	workfiles = join(home, "work files");
-	await mkdir(join(workfiles, ".git"), {recursive: true});
-	// Any mise project that is not Dots; its name is its directory's.
+	// Any mise project; its name is its directory's.
 	project = join(home, "fixture-project");
 	await mkdir(project);
 	// Record mise's actual arguments, process scope and TTY state, never the review text.
@@ -23,9 +19,8 @@ beforeEach(async () => {
 		`#!/usr/bin/env bun
 import {appendFileSync, existsSync} from 'node:fs';
 const args = Bun.argv.slice(2);
-const nested = process.cwd().endsWith('work files');
-const label = nested ? 'work' : process.cwd().endsWith('fixture-project') ? 'project' : 'dots';
-const {HOME, MISE_YES, RUNNER, REVIEWED} = process.env;
+const label = 'project';
+const {HOME, MISE_YES, REVIEWED} = process.env;
 if (process.stdin.isTTY || process.stdout.isTTY || process.stderr.isTTY) process.exit(90);
 if (process.env.CI !== undefined) process.exit(91);
 appendFileSync(HOME + '/calls', [label, MISE_YES, ...args].join(' ') + '\\n');
@@ -41,18 +36,10 @@ if (args[1] === 'diff') {
   console.error('mise bootstrap: repos');
   if (existsSync('fail')) process.exit(42);
   if (args[0] === 'bootstrap') appendFileSync(HOME + '/reviews', (process.env.SETUP_REVIEW ?? '') + '\\n');
-  if (args[0] === 'bootstrap' && label === 'project') {
+  if (args[0] === 'bootstrap') {
     // The project's pre-dotfiles hook.
     const code = await Bun.spawn([process.execPath, REVIEWED, 'check'], {stdout:'inherit', stderr:'inherit'}).exited;
     if (code) process.exit(code);
-  }
-  if (args[0] === 'bootstrap' && label === 'dots') {
-    for (const mode of ['check', 'workfiles']) {
-      const cwd = mode === 'check' ? HOME : process.env.DOTS_WORKFILES;
-      if (!cwd) continue;
-      const code = await Bun.spawn([process.execPath, RUNNER, mode], {cwd, stdout:'inherit', stderr:'inherit'}).exited;
-      if (code) process.exit(code);
-    }
   }
 }
 `,
@@ -72,21 +59,15 @@ interface Invocation {
 	env?: Record<string, string>;
 }
 
-async function run(args: string[], answer?: string, env: Record<string, string> = {}) {
-	return invoke({script: runner, cwd: home, args, answer, env});
-}
-
 async function invoke({script, cwd, args, answer, env = {}}: Invocation) {
 	const options = {
 		cwd,
 		env: {
 			PATH: `${home}:${dirname(process.execPath)}:/usr/bin:/bin`,
 			HOME: home,
-			RUNNER: runner,
 			REVIEWED: reviewed,
 			MISE_YES: "1",
 			CI: "1",
-			DOTS_WORKFILES: "",
 			...env,
 		},
 		timeout: 3000,
@@ -116,100 +97,7 @@ async function invoke({script, cwd, args, answer, env = {}}: Invocation) {
 	return {code, output: Bun.stripANSI(output), calls: calls.trim().split("\n")};
 }
 
-test("one review covers both checkouts, update belongs only to dots", async () => {
-	await Bun.write(join(home, "patch"), "dots patch");
-	await Bun.write(join(workfiles, "patch"), "nested patch");
-	const {code, output, calls} = await run(["update"], "y", {DOTS_WORKFILES: workfiles});
-	expect(code, output).toBe(0);
-	expect(output).toMatch(/Dots.*dots patch.*Workfiles.*nested patch.*Apply/s);
-	expect(output.match(/dots patch/g)).toHaveLength(1);
-	expect(calls).toEqual([
-		"dots 0 dot diff",
-		"work 0 dot diff",
-		"dots 0 bootstrap --yes --update",
-		"dots 0 dot diff",
-		"work 0 dot diff",
-		"work 0 bootstrap --skip-dirty --yes",
-	]);
-});
-
-for (const answer of ["n", "\r", "\x03", undefined]) {
-	test(`decline, cancel or no TTY stops before setup (${JSON.stringify(answer)})`, async () => {
-		await Bun.write(join(home, "patch"), "private patch");
-		const {code, output, calls} = await run(["default"], answer);
-		expect(code, output).toBe(1);
-		expect(calls).toEqual(["dots 0 dot diff"]);
-		if (answer) expect(output).toContain("private patch");
-		else expect(output).not.toContain("private patch");
-	});
-}
-
-test("clean setup needs no terminal; compact output shows progress and distinct warnings", async () => {
-	const {code, output, calls} = await run(["default"]);
-	expect(code, output).toBe(0);
-	expect(calls).toEqual(["dots 0 dot diff", "dots 0 bootstrap --yes", "dots 0 dot diff"]);
-	expect(output).toContain("Repositories");
-	expect(output).toContain("preview warning");
-	expect(output).toContain("1 warning");
-	expect(output).not.toContain("command detail");
-});
-
-test("a failed diff never applies or prints partial review text", async () => {
-	await Bun.write(join(home, "patch"), "private patch");
-	await Bun.write(join(home, "bad-diff"), "");
-	const {code, output, calls} = await run(["default"]);
-	expect(code).toBe(23);
-	expect(output).not.toContain("private patch");
-	expect(calls).toEqual(["dots 0 dot diff"]);
-});
-
-test("link rechecks and applies only its exact targets, even on Work", async () => {
-	const {code, calls} = await run(["link", "a", "b/edit"], undefined, {DOTS_WORKFILES: workfiles});
-	expect(code).toBe(0);
-	expect(calls).toEqual([
-		"dots 0 dot diff a b/edit",
-		"dots 0 dot diff a b/edit",
-		"dots 0 dot apply --yes a b/edit",
-	]);
-});
-
-for (const scope of ["link", "dots", "work"]) {
-	test(`drift stops before ${scope} writes`, async () => {
-		await Bun.write(join(scope === "work" ? workfiles : home, "drift"), "");
-		const {code, output, calls} = await run(scope === "link" ? ["link", "a"] : ["default"], undefined, {
-			DOTS_WORKFILES: workfiles,
-		});
-		expect(code, output).toBe(1);
-		expect(output).toContain("rerun");
-		expect(output).not.toContain("late change");
-		expect(calls.at(-1)).toContain(`${scope === "work" ? "work" : "dots"} 0 dot diff`);
-	});
-}
-
-for (const verbose of [false, true]) {
-	test(
-		verbose ? "verbose pipes both streams" : "failure includes both streams and preserves status",
-		async () => {
-			if (!verbose) await Bun.write(join(home, "fail"), "");
-			const {code, output} = await run(["default"], undefined, {DOTS_VERBOSE: verbose ? "1" : "0"});
-			expect(code).toBe(verbose ? 0 : 42);
-			expect(output).toContain("command detail");
-			expect(output).toContain("stderr detail");
-		},
-	);
-}
-
-test("new Workfiles changes discovered only at handoff need a fresh review", async () => {
-	await rm(join(workfiles, ".git"), {recursive: true});
-	await Bun.write(join(workfiles, "patch"), "unreviewed");
-	const {code, output, calls} = await run(["default"], undefined, {DOTS_WORKFILES: workfiles});
-	expect(code).toBe(1);
-	expect(output).toContain("rerun");
-	expect(output).not.toContain("unreviewed");
-	expect(calls).toEqual(["dots 0 dot diff", "dots 0 bootstrap --yes", "dots 0 dot diff", "work 0 dot diff"]);
-});
-
-// The published reviewer, run from a mise project that is not Dots.
+// The reviewer, run from any mise project, Dots included.
 
 const sha256 = (text: string) => new Bun.CryptoHasher("sha256").update(text).digest("hex");
 
@@ -308,3 +196,26 @@ test("reviewed keeps mise's status on failure and rejects unknown usage", async 
 		expect(output).toContain("Usage: mise-reviewed");
 	}
 });
+
+test("a clean project needs no terminal; compact output shows progress and distinct warnings", async () => {
+	const {code, output} = await runReviewed(["bootstrap"]);
+	expect(code, output).toBe(0);
+	expect(output).toContain("preview warning");
+	expect(output).toContain("1 warning");
+	expect(output).not.toContain("command detail");
+});
+
+for (const verbose of [false, true]) {
+	test(
+		verbose ? "verbose pipes both streams" : "failure includes both streams and preserves status",
+		async () => {
+			if (!verbose) await Bun.write(join(project, "fail"), "");
+			const {code, output} = await runReviewed(["bootstrap"], undefined, {
+				DOTS_VERBOSE: verbose ? "1" : "0",
+			});
+			expect(code).toBe(verbose ? 0 : 42);
+			expect(output).toContain("command detail");
+			expect(output).toContain("stderr detail");
+		},
+	);
+}

@@ -233,11 +233,7 @@ async function pullOverlay(
 ) {
 	const live = object(JSON.parse(current), "--pull live JSON");
 	const rendered = object(JSON.parse(desired), "--pull desired JSON");
-	const destination =
-		options.into ??
-		(entry.source?.endsWith("/templates/claude-settings.json.tera")
-			? "~/.config/claude/settings-overlay.json"
-			: undefined);
+	const destination = options.into;
 	if (!destination) throw new Error("--pull needs --into <overlay-file> for this template");
 	const path = expandPath(destination, runtime);
 	const {patch, missing} = overlayChanges(live, rendered);
