@@ -4,7 +4,7 @@ Homebrew owns `botlake` and `bl` through `codethread/botlake/botlake`. Mise/Pitc
 
 Bootstrap's `pre-repos` hook runs Homebrew's own tap/install commands before preparing repository dependencies and registering daemons. This is the sole package installer: mise 2026.10.4's native package resolver misroutes the formula's cross-tap Bun dependency. `HOMEBREW_NO_INSTALL_UPGRADE=1` keeps upgrades explicit. Botlake therefore does not appear in native mise package status/upgrade; do not prune Homebrew packages through mise.
 
-The supervisor, readiness check, lake startup hook, and dev/work UI use `/opt/homebrew/opt/botlake/bin`, not development-checkout binaries. Homebrew builds the tagged formula release, not the working source tree. Bootstrap still installs frozen dependencies in the Botlake source checkout for Paseo's plugins and the work dashboard's lake. Do not use the source checkout's `mise run install` to update the workstation CLI.
+The supervisor, readiness check, lake startup hook, and dev/work UI use `/opt/homebrew/opt/botlake/bin`, not development-checkout binaries. Homebrew builds the tagged formula release, not the working source tree. Bootstrap still installs frozen dependencies in the Botlake source checkout for Paseo's plugins and the work dashboard's lake. Dots clones only `~/dev/projects/hub`; Hub's `provision`, run first by the post-repos hook, clones the Botlake, Botlake UI and other source checkouts Hub maps to this host. Do not use the source checkout's `mise run install` to update the workstation CLI.
 
 Core and extensions remain pinned in each lake's Bun workspace. A Homebrew CLI upgrade does not upgrade those packages.
 

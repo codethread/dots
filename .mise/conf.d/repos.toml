@@ -1,15 +1,9 @@
 [bootstrap.repos]
 "~/dev/vendor/gitwatch" = { url = "https://github.com/gitwatch/gitwatch.git" }
 "~/sync/images" = { url = "git@github.com:codethread/images.git" }
-# Pi's repo-owned settings already load this checkout as a local package.
-"~/dev/projects/agents" = { url = "git@github.com:codethread/agents.git" }
-"~/dev/projects/botlake" = { url = "git@github.com:codethread/botlake.git" }
-"~/dev/projects/botlake-ui" = { url = "git@github.com:codethread/botlake-ui.git" }
-# Every host runs a Hub lake; Hub's projects.json maps these checkouts (and the ones above).
+# Every host runs a Hub lake. Dots clones only Hub; the post-repos hook runs Hub's provision,
+# which clones the rest of this host's projects from Hub's projects.json.
 "~/dev/projects/hub" = { url = "git@github.com:codethread/hub.git" }
-"~/dev/projects/skillbox" = { url = "git@github.com:codethread/skillbox.git" }
-"~/dev/projects/qlock" = { url = "git@github.com:codethread/qlock.git" }
-"~/dev/projects/wktree" = { url = "git@github.com:codethread/wktree.git" }
 
 # Preserve the API-compatible codethread fork, not Homebrew's upstream CLI.
 [bootstrap.repos."~/dev/vendor/todoist"]

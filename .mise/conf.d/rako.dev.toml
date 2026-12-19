@@ -1,4 +1,3 @@
-# Also loaded by personal through rako.personal.toml.
+# Also loaded by personal through rako.personal.toml. Hub's provision clones rako-dev.
 [bootstrap.repos]
 "~/sync/rako" = { url = "git@github.com:codethread/rako.git" }
-"~/dev/projects/rako-dev" = { url = "git@github.com:codethread/rako-dev.git" }

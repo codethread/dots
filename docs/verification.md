@@ -144,7 +144,7 @@ Kitty/Rex/Neovim visuals, desktop appearance, and live forwarding require a user
 
 ## Bootstrap gaps
 
-Native dry-run prints hooks without executing them. `boot/boot.sh`, `boot/setup.sh`, and vendor integrations lack complete dry-run fixtures.
+Native dry-run prints hooks without executing them. `boot/boot.sh`, `boot/setup.sh`, and vendor integrations lack complete dry-run fixtures. `tests/setup/setup-provision.test.ts` covers only the setup hook's order against stub commands: Hub's `provision` runs first with the host identity, and its failure stops setup; it does not clone.
 
 Real bootstrap installs/builds external projects, loads services, can push backups, restarts desktop processes, starts Botlake, and may change Tailscale serving.
 

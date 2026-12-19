@@ -29,6 +29,19 @@ summary() {
 }
 trap summary EXIT
 
+# Hooks pass the bootstrap's profile (empty off dev); the baseline resolves CT_HOST and CT_SLICE.
+# Keep mise exec's PATH, which supplies Bun.
+with_host() (
+  if [ -n "$BOTLAKE_PROFILE" ]; then export MISE_ENV=$BOTLAKE_PROFILE; fi
+  path=$PATH
+  . "$DOTFILES/config/env/base.sh"
+  PATH=$path "$@"
+)
+
+# Dots clones only Hub; Hub clones the rest of this host's projects before anything reads them.
+# It leaves existing checkouts alone and fails only when a clone fails.
+with_host bun --no-install "$HOME/dev/projects/hub/packages/scripts/src/provision.ts"
+
 # Official installers own agent CLIs; their updates remain a separate task.
 optional_integration 'Agent CLI setup' "$DOTFILES/home/.local/bin/mise-llm" install
 
@@ -38,14 +51,7 @@ optional_integration 'Todoist build' /bin/bash -c 'cd "$HOME/dev/vendor/todoist"
 ( cd "$HOME/dev/projects/botlake" && bun install --frozen-lockfile )
 # Every host runs the Hub lake and routes Hub's projects for this host to it.
 ( cd "$HOME/dev/projects/hub" && bun install --frozen-lockfile --filter @hub/botlake --production --ignore-scripts )
-(
-  # Hooks pass the bootstrap's profile (empty off dev); the baseline resolves CT_HOST and CT_SLICE.
-  # Keep mise exec's PATH, which supplies Bun.
-  if [ -n "$BOTLAKE_PROFILE" ]; then export MISE_ENV=$BOTLAKE_PROFILE; fi
-  path=$PATH
-  . "$DOTFILES/config/env/base.sh"
-  PATH=$path "$DOTFILES/boot/update-botlake-routes.sh"
-)
+with_host "$DOTFILES/boot/update-botlake-routes.sh"
 # The agents repo owns its install/build/link steps behind its default mise task.
 ( cd "$HOME/dev/projects/agents" && mise run )
 
