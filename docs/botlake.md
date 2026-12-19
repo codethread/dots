@@ -20,14 +20,14 @@ botlake lake list
 type -a botlake bl
 ```
 
-`botlake` resolves through Homebrew. On the dev Mac, the [native routing guide](botlake-routing.md) describes the intentional `bl` shim, which delegates to Homebrew; other profiles use Homebrew directly. Remove old `~/.local/bin` binaries or mise shims that shadow these commands. Daemons use the stable Homebrew opt path explicitly, so upgrading the formula does not require changing their declaration.
+`botlake` resolves through Homebrew. On a host with a route file, the [native routing guide](botlake-routing.md) describes the intentional `bl` shim, which delegates to Homebrew; without one, `bl` is Homebrew's. Remove old `~/.local/bin` binaries or mise shims that shadow these commands. Daemons use the stable Homebrew opt path explicitly, so upgrading the formula does not require changing their declaration.
 
 ```sh
 cd ~/dev/dots
-MISE_ENV=dev ./boot/start-botlake.sh
+./boot/start-botlake.sh
 ```
 
-The hook starts the managed supervisor unless an external supervisor already owns the socket. Only `dev` also starts `~/dev/projects/hub`. The dev dashboard independently starts and selects Hub; the work dashboard still starts and selects `~/dev/projects/botlake` for Tasks. Personal has no dashboard. Dots does not set `BOTLAKE_UI_MR_WORKSPACE`; preserve independent overrides. Before a future work UI upgrade, verify its Botlake Tasks lake remains available and explicitly configure a work-owned MR/seat lake if the old UI checkout lake is retiring. Do not point work at the dev Hub as a fallback.
+The hook starts the managed supervisor unless an external supervisor already owns the socket, then starts `~/dev/projects/hub` on every profile when that checkout exists. The lake keeps the environment it starts with: `MISE_ENV` comes from the bootstrap's profile when the hook passes one (`BOTLAKE_PROFILE`, empty off dev), otherwise from the caller, and the [login baseline](../config/env/base.sh) resolves `CT_HOST` and `CT_SLICE`, which Hub uses to pick this host's projects. Starting an active lake leaves it and its environment alone. At login, the one-shot `botlake-hub` daemon runs `boot/start-botlake.sh --lake-only` after the supervisor, so a thin host's repository sync does not wait for the first `bl` call. The dev dashboard independently starts and selects Hub; the work dashboard still starts and selects `~/dev/projects/botlake` for Tasks. Personal has no dashboard. Dots does not set `BOTLAKE_UI_MR_WORKSPACE`; preserve independent overrides. Before a future work UI upgrade, verify its Botlake Tasks lake remains available and explicitly configure a work-owned MR/seat lake if the old UI checkout lake is retiring. Do not point work at the dev Hub as a fallback.
 
 ## Dev-only dialogue capture cutover
 
@@ -95,7 +95,7 @@ MISE_ENV=dev "$botlake" lake start --workspace "$HOME/dev/projects/hub"
 
 Verify that both `cli_version` values and the running `botlakeVersion` match the intended release. Check `botlake lake list` for the expected active lakes.
 
-For a restart without an upgrade, omit the `brew upgrade` line. On work, use `mise -E work daemons restart botlake-supervisor botlake-ui` without starting Hub. On personal, restart only `botlake-supervisor`. This does not restore terminated agent sessions or other processes. Start any intentionally active isolated lake separately only after verifying its current owner and configuration. Do not replay the saved list: it may contain retired personal lakes.
+For a restart without an upgrade, omit the `brew upgrade` line. On work, use `mise -E work daemons restart botlake-supervisor botlake-ui`; on personal, restart only `botlake-supervisor`. On either, then run `./boot/start-botlake.sh --lake-only` to start Hub. This does not restore terminated agent sessions or other processes. Start any intentionally active isolated lake separately only after verifying its current owner and configuration. Do not replay the saved list: it may contain retired personal lakes.
 
 On dev/work, restart both daemons in the **same invocation** as above. Pitchfork's `restart` also restarts dependencies: restarting `botlake-ui` separately after restoring lakes would replace the supervisor again and clear those lakes. Check the UI without another restart:
 

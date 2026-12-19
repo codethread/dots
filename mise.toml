@@ -274,3 +274,13 @@ run = '. "$HOME/dev/dots/config/env/base.sh" && export PATH="/opt/homebrew/opt/b
 ready_cmd = '/opt/homebrew/opt/botlake/bin/botlake status'
 retry = true
 boot_start = true
+
+# Start the Hub lake at login, so a thin host's repository sync does not wait for the
+# first bl call. Bootstrap's post-tools hook runs the same start; the dev dashboard's
+# init also starts it. Starting an active lake leaves it, and its environment, alone.
+[daemons.botlake-hub]
+run = 'exec boot/start-botlake.sh --lake-only'
+depends = ["botlake-supervisor"]
+oneshot = true
+boot_start = true
+retry = false

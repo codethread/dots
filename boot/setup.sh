@@ -36,10 +36,16 @@ optional_integration 'Agent CLI setup' "$DOTFILES/home/.local/bin/mise-llm" inst
 optional_integration 'Todoist build' /bin/bash -c 'cd "$HOME/dev/vendor/todoist" && go build -trimpath -o "$HOME/.local/bin/todoist" .'
 # Homebrew owns Botlake's CLIs. The source checkout still supplies plugins to Paseo.
 ( cd "$HOME/dev/projects/botlake" && bun install --frozen-lockfile )
-if [ "$BOTLAKE_PROFILE" = dev ]; then
-  ( cd "$HOME/dev/projects/hub" && bun install --frozen-lockfile --filter @hub/botlake --production --ignore-scripts )
-  MISE_ENV=dev "$DOTFILES/boot/update-botlake-routes.sh"
-fi
+# Every host runs the Hub lake and routes Hub's projects for this host to it.
+( cd "$HOME/dev/projects/hub" && bun install --frozen-lockfile --filter @hub/botlake --production --ignore-scripts )
+(
+  # Hooks pass the bootstrap's profile (empty off dev); the baseline resolves CT_HOST and CT_SLICE.
+  # Keep mise exec's PATH, which supplies Bun.
+  if [ -n "$BOTLAKE_PROFILE" ]; then export MISE_ENV=$BOTLAKE_PROFILE; fi
+  path=$PATH
+  . "$DOTFILES/config/env/base.sh"
+  PATH=$path "$DOTFILES/boot/update-botlake-routes.sh"
+)
 # The agents repo owns its install/build/link steps behind its default mise task.
 ( cd "$HOME/dev/projects/agents" && mise run )
 

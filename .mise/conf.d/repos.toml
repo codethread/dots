@@ -5,6 +5,11 @@
 "~/dev/projects/agents" = { url = "git@github.com:codethread/agents.git" }
 "~/dev/projects/botlake" = { url = "git@github.com:codethread/botlake.git" }
 "~/dev/projects/botlake-ui" = { url = "git@github.com:codethread/botlake-ui.git" }
+# Every host runs a Hub lake; Hub's projects.json maps these checkouts (and the ones above).
+"~/dev/projects/hub" = { url = "git@github.com:codethread/hub.git" }
+"~/dev/projects/skillbox" = { url = "git@github.com:codethread/skillbox.git" }
+"~/dev/projects/qlock" = { url = "git@github.com:codethread/qlock.git" }
+"~/dev/projects/wktree" = { url = "git@github.com:codethread/wktree.git" }
 
 # Preserve the API-compatible codethread fork, not Homebrew's upstream CLI.
 [bootstrap.repos."~/dev/vendor/todoist"]

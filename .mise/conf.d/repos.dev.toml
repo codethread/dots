@@ -1,2 +1,0 @@
-[bootstrap.repos]
-"~/dev/projects/hub" = { url = "git@github.com:codethread/hub.git" }

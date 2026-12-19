@@ -1,9 +1,12 @@
 # Source this in a launcher, then route only the child it execs.
+# Routes apply on any host with a route file; bootstrap writes the state path, and the
+# config path is where a host that pulled but has not converged still keeps its list.
 botlake_route_workspace() {
-  [ "${MISE_ENV:-}" = dev ] && [ -z "${BL_WORKSPACE+x}" ] || return 0
-  local common root routes="${XDG_CONFIG_HOME:-$HOME/.config}/botlake/hub-projects"
+  [ -z "${BL_WORKSPACE+x}" ] || return 0
+  local common root routes="$HOME/.local/state/botlake/hub-projects"
   local newline='
 '
+  [ -f "$routes" ] || routes="${XDG_CONFIG_HOME:-$HOME/.config}/botlake/hub-projects"
   [ -f "$routes" ] || return 0
 
   # Use the main checkout for linked worktrees, and physical paths for exact matching.

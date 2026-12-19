@@ -185,8 +185,10 @@ fi
 # Construct the host baseline at login, before mise activation. Child shells
 # inherit their parent's PATH instead of sourcing this file again.
 ct_path=""
-# Route the dev Mac's bl per invocation; do not export a default lake.
-if [ "$ct_os" = Darwin ] && [ "$MISE_ENV" = dev ]; then
+# Route bl per invocation wherever a route file exists (see config/botlake/workspace.sh,
+# which also reads the pre-converge config path); do not export a default lake.
+if [ "$ct_os" = Darwin ] && { [ -f "$HOME/.local/state/botlake/hub-projects" ] ||
+  [ -f "$XDG_CONFIG_HOME/botlake/hub-projects" ]; }; then
   ct_path_append "$DOTFILES/config/botlake/bin"
 fi
 ct_path_append "$HOME/.local/bin"

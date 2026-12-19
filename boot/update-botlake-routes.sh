@@ -1,22 +1,29 @@
 #!/bin/bash
-# :module: Generate the dev Botlake allowlist from Hub maps and explicit local extras.
+# :module: Generate this host's Botlake allowlist from Hub's published project list and explicit local extras.
 set -euo pipefail
 
 case ${1:-} in
-  -h|--help) printf 'Usage: MISE_ENV=dev %s [EXTRA_ROOT ...]\nExtra roots replace the saved set; omit them to reuse it.\n' "$0"; exit 0 ;;
+  -h|--help) printf 'Usage: %s [EXTRA_ROOT ...]\nExtra roots replace the saved set; omit them to reuse it.\nHub resolves the host from CT_HOST and CT_SLICE, or MISE_ENV.\n' "$0"; exit 0 ;;
 esac
 
 fail() { printf 'update-botlake-routes: %s\n' "$*" >&2; exit 1; }
-[[ ${MISE_ENV:-} == dev ]] || fail 'Requires MISE_ENV=dev.'
 umask 077
 
 hub="$HOME/dev/projects/hub"
-dir="${XDG_CONFIG_HOME:-$HOME/.config}/botlake"
+# Generated state: one path at cold boot and at login, whatever XDG variables a context has.
+dir="$HOME/.local/state/botlake"
 routes="$dir/hub-projects"
-extras="$dir/hub-projects.extra"
+# Local choices stay in config, where they were before routes moved to state.
+extras_dir="${XDG_CONFIG_HOME:-$HOME/.config}/botlake"
+extras="$extras_dir/hub-projects.extra"
 for file in "$routes" "$extras"; do
   [[ ! -L $file && ( ! -e $file || -f $file ) ]] || fail "Not a regular file: $file"
 done
+
+# Read Hub's list before touching anything, so a failure leaves the published routes alone.
+list=$(bun "$hub/packages/recipes/src/projects-cli.ts") ||
+  fail "Hub's project list failed; routes unchanged."
+
 mkdir -p -- "$dir"
 next=$(mktemp "$dir/.hub-projects.XXXXXX")
 next_extras=
@@ -46,25 +53,18 @@ add_root() {
   printf '%s\n' "$root"
 }
 
-for map in "$hub/projects.json" "$hub/projects.nonwork.json"; do
-  jq -sr '(
-    if length == 1 and (.[0] | type) == "array" then .[0][]
-    else error("expected one project array") end
-  )
-  | if type != "object" then error("expected a project object") else . end
-  | .path as $path
-  | if ($path | type) != "string" or ($path | startswith("/") or startswith("~/") | not)
-       or ($path | contains("\n") or contains("\u0000"))
-    then error("expected a single-line absolute or ~/ project path") else . end
-  | (if has("excludeHosts") then .excludeHosts else [] end)
-  | if type != "array" or any(.[]; type != "string" or (test("\\S") | not))
-    then error("expected excludeHosts to be an array of nonblank strings") else . end
-  | select(index("dev") == null) | $path' "$map" |
-    while IFS= read -r path; do add_root "$path" map; done >> "$next" || fail "Invalid map or checkout: $map"
-done
+jq -sr '(
+  if length == 1 and (.[0] | type) == "array" then .[0][]
+  else error("expected one project array") end
+)
+| if type != "object" then error("expected a project object") else .path end
+| if type != "string" or (startswith("/") | not) or contains("\n") or contains("\u0000")
+  then error("expected a single-line absolute project path") else . end' <<<"$list" |
+  while IFS= read -r path; do add_root "$path" map; done >> "$next" || fail "Invalid project list or checkout."
 
 if (($#)); then
-  next_extras=$(mktemp "$dir/.hub-projects.extra.XXXXXX")
+  mkdir -p -- "$extras_dir"
+  next_extras=$(mktemp "$extras_dir/.hub-projects.extra.XXXXXX")
   for path in "$@"; do add_root "$path" 'explicit extra'; done | LC_ALL=C sort -u > "$next_extras"
   cat -- "$next_extras" >> "$next"
 elif [[ -f $extras ]]; then

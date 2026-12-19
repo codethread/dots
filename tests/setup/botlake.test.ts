@@ -1,7 +1,8 @@
 import {expect, test} from "bun:test";
-import {mkdir, mkdtemp, rm, writeFile} from "node:fs/promises";
+import {mkdir, mkdtemp, rm, symlink, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
+import {fileURLToPath} from "node:url";
 
 const root = new URL("../../", import.meta.url);
 const botlake = "/opt/homebrew/opt/botlake/bin/botlake";
@@ -21,6 +22,19 @@ test("Homebrew provisions the CLIs used by the supervisor", async () => {
 	expect(config.daemons["botlake-supervisor"]?.ready_cmd).toBe(`${botlake} status`);
 });
 
+test("a one-shot login daemon starts the Hub lake after the supervisor on every profile", async () => {
+	const config = Bun.TOML.parse(await Bun.file(new URL("mise.toml", root)).text()) as {
+		daemons: Record<string, Record<string, unknown>>;
+	};
+	expect(config.daemons["botlake-hub"]).toEqual({
+		run: "exec boot/start-botlake.sh --lake-only",
+		depends: ["botlake-supervisor"],
+		oneshot: true,
+		boot_start: true,
+		retry: false,
+	});
+});
+
 test.each([
 	["dev", '"$HOME/dev/projects/hub"'],
 	["work", '"$HOME/pb/adam.hall/workfiles"'],
@@ -35,30 +49,48 @@ test.each([
 	);
 });
 
+const profiles = [
+	["dev", "dev", "full"],
+	["personal", "laptop", "thin"],
+	["work", "work-mac", "thin"],
+] as const;
+
 async function startFixture({
 	status,
 	profile = "dev",
 	bootstrapProfile,
 	managedPid = "123",
 	startExit = "0",
+	args = [],
+	hubCheckout = true,
+	user = "fixture",
 }: {
 	status: string;
 	profile?: string;
 	bootstrapProfile?: string;
 	managedPid?: string;
 	startExit?: string;
+	args?: string[];
+	hubCheckout?: boolean;
+	user?: string;
 }) {
 	const state = await mkdtemp(join(tmpdir(), "dots-botlake-"));
 	try {
 		const bin = join(state, ".local/bin");
+		const dots = join(state, "dots");
 		await mkdir(bin, {recursive: true});
+		await mkdir(join(dots, "boot"), {recursive: true});
+		// The script sources the real login baseline from its own checkout.
+		await symlink(fileURLToPath(new URL("config", root)), join(dots, "config"));
+		if (hubCheckout) await mkdir(join(state, "dev/projects/hub"), {recursive: true});
 		const log = join(state, "commands");
+		await writeFile(log, "");
 		const brewBotlake = join(bin, "brew-botlake");
 		const script = (await Bun.file(new URL("boot/start-botlake.sh", root)).text()).replaceAll(
 			botlake,
 			brewBotlake,
 		);
-		await writeFile(join(state, "start.sh"), script);
+		await writeFile(join(dots, "boot/start-botlake.sh"), script);
 		await writeFile(
 			brewBotlake,
 			`#!/bin/bash
@@ -67,7 +99,7 @@ if [ "$1" = status ]; then
   if [ "$STATUS" = stopped ]; then echo 'supervisor unavailable' >&2; exit 1; fi
   printf '%s\\n' "$STATUS"
 else
-  printf 'lake env MISE_ENV=%s\\n' "$MISE_ENV" >> "$LOG"
+  printf 'lake env MISE_ENV=%s CT_HOST=%s CT_SLICE=%s BL_WORKSPACE=%s\\n' "$MISE_ENV" "$CT_HOST" "$CT_SLICE" "\${BL_WORKSPACE-<unset>}" >> "$LOG"
 fi
 `,
 			{mode: 0o755},
@@ -81,18 +113,20 @@ if [ "$2" = start ]; then exit "$START_EXIT"; fi
 `,
 			{mode: 0o755},
 		);
-		const child = Bun.spawn(["/bin/bash", join(state, "start.sh")], {
-			env: {
-				...process.env,
-				HOME: state,
-				MISE_ENV: profile,
-				BOTLAKE_PROFILE: bootstrapProfile,
-				PATH: `${bin}:/opt/homebrew/bin:/usr/bin:/bin`,
-				LOG: log,
-				STATUS: status,
-				MANAGED_PID: managedPid,
-				START_EXIT: startExit,
-			},
+		const env: Record<string, string> = {
+			HOME: state,
+			USER: user,
+			SHELL: "/bin/bash",
+			PATH: `${bin}:/opt/homebrew/bin:/usr/bin:/bin`,
+			LOG: log,
+			STATUS: status,
+			MANAGED_PID: managedPid,
+			START_EXIT: startExit,
+		};
+		if (profile) env.MISE_ENV = profile;
+		if (bootstrapProfile !== undefined) env.BOTLAKE_PROFILE = bootstrapProfile;
+		const child = Bun.spawn(["/bin/bash", join(dots, "boot/start-botlake.sh"), ...args], {
+			env,
 			stdout: "ignore",
 			stderr: "pipe",
 		});
@@ -101,69 +135,92 @@ if [ "$2" = start ]; then exit "$START_EXIT"; fi
 			code,
 			stderr,
 			hub: join(state, "dev/projects/hub"),
-			commands: (await Bun.file(log).text()).trim().split("\n"),
+			commands: (await Bun.file(log).text()).trim().split("\n").filter(Boolean),
 		};
 	} finally {
 		await rm(state, {recursive: true, force: true});
 	}
 }
 
-test("dev starts a stopped managed supervisor before Hub", async () => {
-	const result = await startFixture({status: "stopped"});
+const lakeStart = (hub: string, [selector, host, slice]: readonly string[]) => [
+	`brew-botlake lake start --workspace ${hub}`,
+	`lake env MISE_ENV=${selector} CT_HOST=${host} CT_SLICE=${slice} BL_WORKSPACE=<unset>`,
+];
+
+test.each(profiles)("%s starts a stopped managed supervisor before Hub", async (selector, host, slice) => {
+	const identity = [selector, host, slice];
+	const result = await startFixture({status: "stopped", profile: identity[0]});
 	expect(result.code).toBe(0);
 	expect(result.stderr).toContain("supervisor unavailable");
 	expect(result.commands).toEqual([
 		"brew-botlake status",
 		"mise daemons start botlake-supervisor",
-		`brew-botlake lake start --workspace ${result.hub}`,
-		"lake env MISE_ENV=dev",
+		...lakeStart(result.hub, identity),
 	]);
 });
 
-test("dev reuses a supervisor already owned by mise", async () => {
-	const result = await startFixture({status: '{"pid":123}'});
+test.each(profiles)("%s reuses a supervisor already owned by mise", async (selector, host, slice) => {
+	const identity = [selector, host, slice];
+	const result = await startFixture({status: '{"pid":123}', profile: identity[0]});
 	expect(result.code).toBe(0);
 	expect(result.stderr).toBe("");
 	expect(result.commands).toEqual([
 		"brew-botlake status",
 		"mise daemons status botlake-supervisor --json",
 		"mise daemons start botlake-supervisor",
-		`brew-botlake lake start --workspace ${result.hub}`,
-		"lake env MISE_ENV=dev",
+		...lakeStart(result.hub, identity),
 	]);
 });
 
-test.each(["dev", "work", "personal", ""])("profile %j preserves an external supervisor", async (profile) => {
-	const result = await startFixture({status: '{"pid":456}', profile});
+test.each(
+	profiles,
+)("%s preserves an external supervisor and still starts Hub", async (selector, host, slice) => {
+	const identity = [selector, host, slice];
+	const result = await startFixture({status: '{"pid":456}', profile: identity[0]});
 	expect(result.code).toBe(0);
 	expect(result.stderr).toContain("running outside mise");
 	expect(result.commands).toEqual([
 		"brew-botlake status",
 		"mise daemons status botlake-supervisor --json",
-		...(profile === "dev"
-			? [`brew-botlake lake start --workspace ${result.hub}`, "lake env MISE_ENV=dev"]
-			: []),
+		...lakeStart(result.hub, identity),
 	]);
 });
 
-test.each(["work", "personal", ""])("profile %j starts a missing supervisor without Hub", async (profile) => {
-	const result = await startFixture({status: "stopped", profile});
+test.each(
+	profiles,
+)("the %s bootstrap profile selects the lake environment over an inherited one", async (selector, host, slice) => {
+	const identity = [selector, host, slice];
+	const inherited = identity[0] === "dev" ? "work" : "dev";
+	const result = await startFixture({status: "stopped", profile: inherited, bootstrapProfile: identity[0]});
 	expect(result.code).toBe(0);
-	expect(result.commands).toEqual(["brew-botlake status", "mise daemons start botlake-supervisor"]);
+	expect(result.commands.slice(2)).toEqual(lakeStart(result.hub, identity));
 });
 
-test("an explicit dev bootstrap starts Hub with the dev lake environment", async () => {
-	const result = await startFixture({status: "stopped", profile: "personal", bootstrapProfile: "dev"});
+test.each(
+	profiles,
+)("the %s login daemon starts only the lake, with its registered selector", async (selector, host, slice) => {
+	const identity = [selector, host, slice];
+	const result = await startFixture({status: "stopped", profile: identity[0], args: ["--lake-only"]});
 	expect(result.code).toBe(0);
-	expect(result.commands.slice(2)).toEqual([
-		`brew-botlake lake start --workspace ${result.hub}`,
-		"lake env MISE_ENV=dev",
-	]);
+	expect(result.commands).toEqual(lakeStart(result.hub, identity));
 });
 
-test("an explicit non-dev bootstrap ignores an inherited dev selector", async () => {
-	const result = await startFixture({status: "stopped", profile: "dev", bootstrapProfile: ""});
+test("an empty bootstrap profile keeps the inherited selector; without one the account decides", async () => {
+	const inherited = await startFixture({status: "stopped", profile: "personal", bootstrapProfile: ""});
+	expect(inherited.commands.slice(2)).toEqual(lakeStart(inherited.hub, profiles[1]));
+	const account = await startFixture({
+		status: "stopped",
+		profile: "",
+		bootstrapProfile: "",
+		user: "codethread",
+	});
+	expect(account.commands.slice(2)).toEqual(lakeStart(account.hub, profiles[1]));
+});
+
+test("no Hub checkout: the supervisor starts and no lake does", async () => {
+	const result = await startFixture({status: "stopped", hubCheckout: false});
 	expect(result.code).toBe(0);
+	expect(result.stderr).toContain("No Hub checkout");
 	expect(result.commands).toEqual(["brew-botlake status", "mise daemons start botlake-supervisor"]);
 });
 

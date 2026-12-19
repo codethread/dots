@@ -13,9 +13,11 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+const dots = root.replace(/\/$/, "");
 const brewBl = "/opt/homebrew/opt/botlake/bin/bl";
 const scratch = join(root, ".wip");
 const outside = "/"; // A directory under scratch would inherit the enclosing dots worktree.
+const profiles = ["dev", "personal", "work"];
 let state: string;
 let home: string;
 let hub: string;
@@ -96,12 +98,14 @@ function launch(name: string, cwd: string, args: string[] = [], overrides?: Reco
 		.slice(0, -1);
 }
 
-test("native launchers route exact and linked roots without changing cwd or vendor arguments", () => {
+test.each(
+	profiles,
+)("%s: native launchers route exact and linked roots without changing cwd or vendor arguments", (profile) => {
 	for (const cwd of [mapped, linked, subdir]) {
-		const claude = launch("cl", cwd, ["--print", "a prompt"]);
+		const claude = launch("cl", cwd, ["--print", "a prompt"], {MISE_ENV: profile});
 		expect(claude.slice(0, 3)).toEqual(["claude", hub, cwd]);
 		expect(claude.slice(-2)).toEqual(["--print", "a prompt"]);
-		expect(launch("co", cwd, ["--model", "a-model", "a prompt"])).toEqual([
+		expect(launch("co", cwd, ["--model", "a-model", "a prompt"], {MISE_ENV: profile})).toEqual([
 			"codex",
 			hub,
 			cwd,
@@ -109,24 +113,44 @@ test("native launchers route exact and linked roots without changing cwd or vend
 			"a-model",
 			"a prompt",
 		]);
-		const pi = launch("piw", cwd, ["--model", "a-model", "a prompt"]);
+		const pi = launch("piw", cwd, ["--model", "a-model", "a prompt"], {MISE_ENV: profile});
 		expect(pi.slice(0, 3)).toEqual(["pi-bolt", hub, cwd]);
 		expect(pi.slice(-3)).toEqual(["--model", "a-model", "a prompt"]);
 	}
 	expect(launch("cl", mapped, ["auth", "status"])).toEqual(["claude", "<unset>", mapped, "auth", "status"]);
 });
 
-test("native launchers leave explicit, isolated, unmapped, non-Git, and non-dev launches alone", () => {
+test.each(
+	profiles,
+)("%s: native launchers leave explicit, isolated, unmapped, non-Git and unrouted launches alone", (profile) => {
+	const as = (overrides: Record<string, string> = {}) => ({MISE_ENV: profile, ...overrides});
 	for (const name of ["cl", "co", "piw"]) {
 		for (const cwd of [isolated, workRepo, outside]) {
-			expect(launch(name, cwd)[1]).toBe("<unset>");
+			expect(launch(name, cwd, [], as())[1]).toBe("<unset>");
 		}
-		expect(launch(name, mapped, [], {BL_WORKSPACE: isolated})[1]).toBe(isolated);
-		expect(launch(name, mapped, [], {BL_WORKSPACE: ""})[1]).toBe("");
-		expect(launch(name, mapped, [], {MISE_ENV: "work"})[1]).toBe("<unset>");
-		expect(launch(name, mapped, [], {MISE_ENV: "personal"})[1]).toBe("<unset>");
-		expect(launch(name, mapped, [], {XDG_CONFIG_HOME: join(state, "not configured")})[1]).toBe("<unset>");
+		expect(launch(name, mapped, [], as({BL_WORKSPACE: isolated}))[1]).toBe(isolated);
+		expect(launch(name, mapped, [], as({BL_WORKSPACE: ""}))[1]).toBe("");
+		expect(launch(name, mapped, [], as({XDG_CONFIG_HOME: join(state, "not configured")}))[1]).toBe("<unset>");
 	}
+});
+
+test("the state route file wins over the pre-converge config file, which is the fallback", () => {
+	const stateHome = join(state, "state home");
+	const stateRoutes = join(stateHome, ".local/state/botlake/hub-projects");
+	const configRoutes = join(stateHome, ".config/botlake/hub-projects");
+	mkdirSync(join(stateHome, ".local/state/botlake"), {recursive: true});
+	mkdirSync(join(stateHome, ".config/botlake"), {recursive: true});
+	const as = {HOME: stateHome, PATH: env.PATH as string, DOTFILES: dots};
+	const routed = (cwd: string) => launch("co", cwd, [], as)[1];
+
+	expect(routed(mapped)).toBe("<unset>"); // Neither file: no routing.
+	writeFileSync(configRoutes, `${mapped}\n`);
+	expect(routed(mapped)).toBe(join(stateHome, "dev/projects/hub"));
+	writeFileSync(stateRoutes, `${workRepo}\n`);
+	expect(routed(mapped)).toBe("<unset>");
+	expect(routed(workRepo)).toBe(join(stateHome, "dev/projects/hub"));
+	rmSync(configRoutes);
+	expect(routed(workRepo)).toBe(join(stateHome, "dev/projects/hub"));
 });
 
 test.skipIf(process.getuid?.() === 0)("a route file read failure stops the launch", () => {
@@ -156,23 +180,34 @@ test("co routes using Codex's directory, not the launcher's cwd", () => {
 	expect(launch("co", outside, ["--", "--cd", linked])[1]).toBe("<unset>");
 });
 
-test("the login baseline adds the shim only on the dev Mac and never exports a lake", () => {
+test("the login baseline adds the shim on a Mac with a route file and never exports a lake", () => {
+	const unrouted = join(state, "unrouted home");
+	const stateOnly = join(state, "state-only home");
+	mkdirSync(unrouted, {recursive: true});
+	mkdirSync(join(stateOnly, ".local/state/botlake"), {recursive: true});
+	writeFileSync(join(stateOnly, ".local/state/botlake/hub-projects"), `${mapped}\n`);
 	for (const shell of ["/bin/sh", "/bin/bash", "/bin/zsh"]) {
-		for (const profile of ["dev", "personal", "work"]) {
-			const out = stdout(
-				[
-					shell,
-					"-c",
-					`. "$1/config/env/base.sh"; printf "%s\\n" "\${BL_WORKSPACE-<unset>}" "\${PATH%%:*}"`,
-					"env-probe",
-					root,
-				],
-				outside,
-				{MISE_ENV: profile},
+		for (const profile of profiles) {
+			const probe = (overrides: Record<string, string>) =>
+				stdout(
+					[
+						shell,
+						"-c",
+						`. "$1/config/env/base.sh"; printf "%s\\n" "\${BL_WORKSPACE-<unset>}" "\${PATH%%:*}"`,
+						"env-probe",
+						root,
+					],
+					outside,
+					{MISE_ENV: profile, ...overrides},
+				);
+			const shim = process.platform === "darwin" ? join(root, "config/botlake/bin") : null;
+			expect(probe({HOME: unrouted, DOTFILES: dots})).toBe(`<unset>\n${join(unrouted, ".local/bin")}\n`);
+			expect(probe({HOME: stateOnly, DOTFILES: dots})).toBe(
+				`<unset>\n${shim ?? join(stateOnly, ".local/bin")}\n`,
 			);
-			const first =
-				profile === "dev" && process.platform === "darwin" ? "dev/dots/config/botlake/bin" : ".local/bin";
-			expect(out).toBe(`<unset>\n${join(home, first)}\n`);
+			// The fixture home has only the pre-converge config route file, as dev has before converging.
+			const first = process.platform === "darwin" ? "dev/dots/config/botlake/bin" : ".local/bin";
+			expect(probe({})).toBe(`<unset>\n${join(home, first)}\n`);
 		}
 	}
 });
@@ -215,7 +250,9 @@ test.skipIf(!existsSync(brewBl))(
 			workRepo,
 		);
 		expect(request(mapped, ["fixture"], {BL_WORKSPACE: isolated}).workspace).toBe(isolated);
-		expect(request(mapped, ["fixture"], {MISE_ENV: "work"}).workspace).toBe(mapped);
+		for (const profile of profiles) {
+			expect(request(mapped, ["fixture"], {MISE_ENV: profile}).workspace).toBe(hub);
+		}
 		expect(request(mapped, ["--", "fixture", "--workspace", isolated, "--cwd", workRepo])).toMatchObject({
 			workspace: hub,
 			cwd: mapped,
