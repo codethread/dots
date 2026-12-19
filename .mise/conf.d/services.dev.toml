@@ -1,4 +1,4 @@
-# Dev services. Workfiles owns its equivalent work-machine services.
+# Dev services.
 [bootstrap.repos."~/dev/projects/cc-notify"]
 url = "git@github.com:codethread/cc-notify.git"
 
