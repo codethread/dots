@@ -45,6 +45,7 @@ To update runtimes, edit their exact versions in `mise.toml`, run `mise lock --p
 
 ## Tools Included
 
+- **account-guard** - Deny an agent tool call that a policy file forbids for the current account
 - **bra** - Git branch switcher with fzf
 - **cc-hook--context-injector** - Claude Code hook that provides project context at session start
 - **cc-hook--npm-redirect** - Claude Code hook that redirects npm/npx/node commands to detected package manager

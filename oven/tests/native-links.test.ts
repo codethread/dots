@@ -4,6 +4,7 @@ import {tmpdir} from "node:os";
 import {dirname, join} from "node:path";
 
 const commandNames = [
+	"account-guard",
 	"bra",
 	"cc-hook--context-injector",
 	"cc-hook--npm-redirect",

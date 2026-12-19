@@ -10,7 +10,7 @@ Dots converges an Apple Silicon Mac from a durable checkout: registered jobs emb
 - **Dev:** public-project development host; SSH policy permits only `ct`, but Remote Login remains manual.
 - **Work:** shared setup plus `glab`, which a fresh Mac needs before it can clone the private work repository. Dots no longer calls that repository: it layers over Dots, runs Dots' `mise run` first and converges itself. Mixed personal/work files stay in dots; wholly work-specific files, overlays, tools, and services belong to it.
 
-Dots exposes the [`claude-settings`](../home/.local/bin/claude-settings) and [`mise-reviewed`](../oven/bin/mise-reviewed.ts) commands for such a layer. Where it needs to drop in config, Dots' includes are skipped when the file is absent (`config/git/config`, `config/zsh/.zshrc`).
+Dots exposes the [`claude-settings`](../home/.local/bin/claude-settings), [`mise-reviewed`](../oven/bin/mise-reviewed.ts) and [`account-guard`](#account-guard) commands for such a layer. Where it needs to drop in config, Dots' includes are skipped when the file is absent (`config/git/config`, `config/zsh/.zshrc`).
 
 ## Convergence and deployment
 
@@ -55,6 +55,18 @@ Settings have deliberately different ownership:
 - [Paseo](paseo.md#config-ownership) merges selected settings on `dev`; authentication, features, and terminal and agent profiles stay in the local file.
 
 [Claude mods](../mods/README.md) are plugins of the folder marketplace `dots`, enabled by the same base settings and read in place from `~/dev/dots/mods`: edit, then `/reload-plugins`. The marketplace path is fixed to that checkout, as the `agents` marketplace's is to its own. They run in the engine's sandbox, so they are not Oven commands.
+
+## Account guard
+
+[`account-guard --policy FILE`](../oven/bin/account-guard.ts) is one evaluator for agent tool calls, so the rules follow the account rather than a repository. It reads a PreToolUse event `{cwd, tool_name, tool_input}` on stdin, exits 0 to allow and exits 2 to deny with the reason and the policy's `message` on stderr. The policy is one JSON object owned by the layer that wires the guard, with optional `denyTouch`, `denyEdit`, `allow` and `message`; `~` and `$HOME` are expanded.
+
+It promises:
+
+- `denyTouch`: no path, glob, working directory or command token in the tool input may resolve under a listed root, and the session's cwd may not be under one. File contents and edit text are not scanned.
+- `denyEdit`: `Edit`, `Write`, `NotebookEdit`, Pi's `edit` and `write`, and patch add, update, delete and move headers may not change a file whose physical path, or that of its nearest existing parent, is under a listed root. That covers personal files linked into the home directory.
+- `allow` exempts a subtree from both rules, per target; `ACCOUNT_GUARD_ALLOW`, when set, is one more. A missing or malformed policy or event denies.
+
+It does not promise: writes made through a shell (redirects, `sed -i`, scripts), links followed by `denyTouch` (it judges the path as spelled), or context a harness loads before its first tool call. Same-user hooks stop accidents; they are not tamper-proof. Dots wires the guard to nothing yet.
 
 ## Runtime owners
 
