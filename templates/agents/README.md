@@ -6,7 +6,7 @@ The `developer_instructions` key gives Codex's global guidance developer priorit
 
 | Template | Destination |
 | --- | --- |
-| `claude.md.tera` | `~/.config/claude/CLAUDE.md`, plus `~/.claude/CLAUDE.md` on `work` |
+| `claude.md.tera` | `~/.config/claude/CLAUDE.md` |
 | `codex.toml.tera` | `developer_instructions` in `$CODEX_HOME/config.toml` (currently `~/.config/codex/config.toml`) |
 | `pi.md.tera` | `$PI_CODING_AGENT_DIR/APPEND_SYSTEM.md` (currently `~/.pi/agent/APPEND_SYSTEM.md`) |
 

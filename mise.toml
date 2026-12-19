@@ -113,18 +113,12 @@ description = "Apply repository-managed symlinks, global skills, and global agen
 depends = ["install"]
 quiet = true
 raw = true
-# ~/.claude is declared only on work (mise.work.toml, dotfiles.work.toml).
 run = '''
-set --
-if [ "$MISE_ENV" = work ]; then
-  set -- "$HOME/.claude" "$HOME/.claude/skills" "$HOME/.claude/CLAUDE.md"
-fi
 bun oven/bin/mise-reviewed.ts link \
   "$HOME" \
   "$HOME/.config" \
   "$HOME/.pi" \
   "$HOME/.agents/skills" \
-  "$@" \
   "$HOME/.config/claude" \
   "$HOME/.config/claude/skills" \
   "$HOME/.config/claude/CLAUDE.md" \

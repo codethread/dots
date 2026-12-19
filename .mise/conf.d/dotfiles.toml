@@ -21,8 +21,7 @@ manifest = "git"
 # Botlake routing runs from the checkout; ~/.config/botlake holds host-local state.
 exclude = ["**/_?*/**", ".gitignore", "README.md", "botlake/**", "codex/AGENTS.md", "codex/CLAUDE.md"]
 
-# Personal Claude config dir: cl outside ~/pb, and the only one off work.
-# Work's ~/.claude lives in dotfiles.work.toml.
+# The Claude config dir Dots declares on every host. The work layer declares its own ~/.claude.
 [dotfile_groups.claude-personal]
 root = "../../claude"
 target = "~/.config/claude"

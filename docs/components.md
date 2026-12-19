@@ -8,7 +8,13 @@ Dots converges an Apple Silicon Mac from a durable checkout: registered jobs emb
 
 - **Personal:** daily-use laptop without development services.
 - **Dev:** public-project development host; SSH policy permits only `ct`, but Remote Login remains manual.
-- **Work:** shared setup plus `glab`, which a fresh Mac needs before it can clone the private work repository. Dots no longer calls that repository: it layers over Dots, runs Dots' `mise run` first and converges itself. Mixed personal/work files stay in dots; wholly work-specific files, overlays, tools, and services belong to it.
+- **Work:** shared setup only. Dots ships nothing for the work realm except the [work dashboard daemon](../.mise/conf.d/botlake-ui.work.toml). It no longer calls the private work repository: that layers over Dots, runs Dots' `mise run` first and converges itself. It owns the work Claude config dir (`~/.claude`) and `glab`, which a fresh Mac installs by hand before cloning it. Mixed personal/work files stay in dots; wholly work-specific files, overlays, tools, and services belong to it.
+
+Dots publishes three paths on every host for a layer above it to link, and keeps them stable:
+
+- `~/.config/claude/CLAUDE.md`, the rendered global instructions.
+- The [`claude/`](../claude) directory of the checkout, the source of the per-file Claude links.
+- The [`home/.agents/skills/`](../home/.agents/skills) directory of the checkout, the source of the skill links.
 
 Dots exposes the [`claude-settings`](../home/.local/bin/claude-settings), [`mise-reviewed`](../oven/bin/mise-reviewed.ts) and [`account-guard`](#account-guard) commands for such a layer. Where it needs to drop in config, Dots' includes are skipped when the file is absent (`config/git/config`, `config/zsh/.zshrc`).
 
