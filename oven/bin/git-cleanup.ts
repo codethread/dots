@@ -20,7 +20,7 @@ interface FinderOptions {
 }
 
 // Default search root directories for git projects
-const SEARCH_ROOTS = ["~/dev", "~/work"];
+const SEARCH_ROOTS = ["~/dev"];
 
 // Directories to skip for performance when searching for projects
 const SKIP_DIRS = new Set(["node_modules", "target", ".cargo", ".next", "dist", "build", "coverage", ".git"]);
@@ -28,7 +28,6 @@ const SKIP_DIRS = new Set(["node_modules", "target", ".cargo", ".next", "dist", 
 // Directory globs to search for additional sessions
 const SEARCH_GLOBS = [
 	process.env.DOTFILES ?? "~/dev/dots",
-	"~/work/me/workfiles",
 	"~/.local/share/nvim/lazy/*",
 	"~/.local/share/nvim/mason/packages/*",
 	"~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Notes",
@@ -320,7 +319,7 @@ function showHelp() {
 Usage: git-cleanup [options]
 
 Finds projects by:
-1. Walking ~/dev and ~/work (if they exist) recursively for git repositories
+1. Walking ~/dev (if it exists) recursively for git repositories
 2. Expanding predefined glob patterns for additional trusted directories
 
 Cleans up:

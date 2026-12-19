@@ -16,11 +16,10 @@ M.slots = {
 local search = {
 	dirs = {
 		"~/dev/dots",
-		"~/work/me/workfiles",
 		"~/.local/share/nvim/lazy/*",
 		"~/.local/share/nvim/mason/packages/*",
 	},
-	vsc = { "~/dev", "~/work", "~/pb" },
+	vsc = { "~/dev" },
 }
 
 function M.exec(argv, opts)

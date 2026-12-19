@@ -2,8 +2,6 @@
 	dirs: [
 		~/
 		~/dev ~/dev/*
-		~/work/app # fe worktrees TODO: figure out worktrees
-		~/work/app/docs # messed up by above
 		~/.local/share/nvim/lazy ~/.local/share/nvim/mason/packages
 		# `~/Library/Mobile Documents/com~apple~CloudDocs/Books/The_DynamoDB_Book_-_Plus_Package/Code examples`
 		`~/Library/Mobile Documents/iCloud~md~obsidian/Documents`
@@ -33,15 +31,6 @@
 	],
 	work: [
 		[key , name];
-		[ P2 , "~/work/app/deals-light-ui", ]
-		[ P3 , "~/work/app/fe-review", ]
-		[ P4 , "~/work/perkbox-services/flexi-points/flexi-points-app", ]
-		[ P5 , "~/work/app/fe-native", ]
-
-
 		[ P6 , "~/dev/projects/git-nudge", ]
-		[ P7 , "~/work/libraries/inspect-my-package", ]
-		[ P8 , "~/work/me/workfiles", ]
-		[ P9 , "~/work/perkbox-services/protobuf", ]
 	]
 }

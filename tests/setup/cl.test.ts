@@ -59,7 +59,7 @@ test("a personal lake refuses to start a session in the work tree", async () => 
 	expect(stdout).toBe("");
 	expect(stderr.trim().split("\n")).toHaveLength(1);
 	expect(stderr).toContain("--mine");
-	expect(stderr).toContain("Workfiles lake");
+	expect(stderr).toContain("lake of the work layer");
 });
 
 test("a nested personal session refuses to start in the work tree", async () => {
