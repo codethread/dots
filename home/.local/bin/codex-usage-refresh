@@ -9,7 +9,8 @@ Usage: codex-usage-refresh [-h|--help]
 Query Codex in an isolated tmux PTY, atomically update
 /tmp/tmux-codex-usage.${UID}.cache, and notify at low-usage thresholds.
 Mise schedules this command once per minute; tmux only reads the cache.
-Notifications are sent only when MISE_ENV=dev (not work or personal).
+Notifications are sent only on the dev host: CT_HOST=dev, or MISE_ENV=dev
+when CT_HOST is unset (a daemon registered before CT_HOST existed).
 EOF
 }
 
@@ -149,6 +150,7 @@ cache_tmp=$(mktemp "${cache_file}.XXXXXX")
 printf '%s\n' "$captured_percentage" > "$cache_tmp"
 mv "$cache_tmp" "$cache_file"
 cache_tmp=""
-if [[ "${MISE_ENV:-}" == dev ]]; then
+# Daemons registered before CT_HOST existed carry only MISE_ENV.
+if [[ "${CT_HOST:-${MISE_ENV:-}}" == dev ]]; then
   notify_if_needed "$captured_percentage"
 fi

@@ -54,24 +54,56 @@ WAKATIME_HOME="${WAKATIME_HOME:-$HOME/.config/wakatime}"
 
 # Machine identity -----------------------------------------------------------
 
+# CT_USER is the work realm; CT_HOST is dev, laptop or work-mac; CT_SLICE is
+# full (dev) or thin; MISE_ENV only selects the host's mise fragments.
 case "$USER" in
   adam.hall|adamhall) CT_USER="${CT_USER:-work}" ;;
   *) CT_USER="${CT_USER:-home}" ;;
 esac
-# Default mise's config environment from identity; preserve explicit overrides.
 if [ "$CT_USER" = work ]; then
-  MISE_ENV="${MISE_ENV:-work}"
   KSM_WORK=true
   IS_WORK=true
 else
-  if [ "$USER" = codethread ]; then
-    MISE_ENV="${MISE_ENV:-personal}"
-  else
-    MISE_ENV="${MISE_ENV:-dev}"
-  fi
   KSM_WORK=false
   IS_WORK=false
 fi
+
+# Resolve the host once: explicit CT_HOST, else explicit MISE_ENV, else the account.
+case "${MISE_ENV:-}" in
+  dev) ct_env_host=dev ;;
+  personal) ct_env_host=laptop ;;
+  work) ct_env_host=work-mac ;;
+  *) ct_env_host= ;;
+esac
+if [ "$CT_USER" = work ]; then
+  ct_fallback_host=work-mac
+elif [ "$USER" = codethread ]; then
+  ct_fallback_host=laptop
+else
+  ct_fallback_host=dev
+fi
+ct_fallback_host=${ct_env_host:-$ct_fallback_host}
+case "${CT_HOST:-}" in
+  dev|laptop|work-mac) ;;
+  "") CT_HOST=$ct_fallback_host ;;
+  *)
+    printf 'base.sh: unknown CT_HOST=%s; using CT_HOST=%s\n' "$CT_HOST" "$ct_fallback_host" >&2
+    CT_HOST=$ct_fallback_host
+    ;;
+esac
+# Derive the rest from the host. An explicit MISE_ENV stays the fragment selector, even when
+# it names another host: it only picks fragments, and children inherit CT_HOST (mise -E other).
+case "$CT_HOST" in
+  dev) ct_host_env=dev; ct_slice=full ;;
+  laptop) ct_host_env=personal; ct_slice=thin ;;
+  *) ct_host_env=work; ct_slice=thin ;;
+esac
+MISE_ENV=${MISE_ENV:-$ct_host_env}
+case "${CT_SLICE:-}" in
+  ""|"$ct_slice") ;;
+  *) printf 'base.sh: CT_SLICE=%s contradicts CT_HOST=%s; using CT_SLICE=%s\n' "$CT_SLICE" "$CT_HOST" "$ct_slice" >&2 ;;
+esac
+CT_SLICE=$ct_slice
 
 ct_os="$(uname -s)"
 if [ "$CT_USER" = work ]; then
@@ -125,7 +157,7 @@ CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS="${CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS:-1}
 CLAUDE_CODE_DISABLE_BUNDLED_SKILLS="${CLAUDE_CODE_DISABLE_BUNDLED_SKILLS:-1}"
 # Off work, ~/.config/claude is the only Claude config dir, even for launchers that bypass cl
 # (Paseo). Work leaves it unset so cl can choose ~/.claude under ~/pb.
-if [ "$MISE_ENV" != work ]; then
+if [ "$CT_USER" != work ]; then
   CLAUDE_CONFIG_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.config/claude}"
 fi
 
@@ -220,6 +252,7 @@ if [ -f "$HOME/.privates.sh" ]; then
 fi
 
 unset ct_dir ct_inherited_path ct_inherited_shell ct_os ct_path ct_remaining
+unset ct_env_host ct_fallback_host ct_host_env ct_slice
 unset ct_resolved_shell ct_shell_candidate
 
 unset -f ct_path_append ct_path_append_list 2>/dev/null || true
