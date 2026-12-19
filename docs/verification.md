@@ -128,7 +128,7 @@ Launchd environments, retries, schedules, and login persistence lack isolated in
 
 ## Agent assets and external handoffs
 
-Executable hooks use their owning tests; Oven hooks require the Oven gate. The focused Botlake startup tests exercise supervisor ownership and profile routing without contacting the real supervisor. Check profile plans and, for an authorized dev deployment, follow the [Botlake dashboard cutover](botlake.md#dev-dashboard-cutover-without-a-supervisor-restart) and verify the running workspace. No repeatable integration fixture covers vendor installers, authentication, remote repositories, notifications, LaunchAgent startup, or private workfiles.
+Executable hooks use their owning tests; Oven hooks require the Oven gate. The focused Botlake startup tests exercise supervisor ownership and profile routing without contacting the real supervisor. Check profile plans and, for an authorized dev deployment, follow the [Botlake dashboard cutover](botlake.md#dev-dashboard-cutover-without-a-supervisor-restart) and verify the running workspace. No repeatable integration fixture covers vendor installers, authentication, remote repositories, notifications, or LaunchAgent startup.
 
 ## Themes and desktop integration
 
@@ -142,8 +142,8 @@ Kitty/Rex/Neovim visuals, desktop appearance, and live forwarding require a user
 
 ## Bootstrap gaps
 
-Native dry-run prints hooks without executing them and does not recurse into workfiles. `boot/boot.sh`, `boot/setup.sh`, `boot/workfiles.sh`, and vendor integrations lack complete dry-run fixtures. From an existing workfiles checkout, inspect its plan with `mise bootstrap --dry-run` and its state with `mise bootstrap status`.
+Native dry-run prints hooks without executing them. `boot/boot.sh`, `boot/setup.sh`, and vendor integrations lack complete dry-run fixtures.
 
-Real bootstrap installs/builds external projects, loads services, can push backups, restarts desktop processes, starts Botlake, and may change Tailscale serving or invoke workfiles.
+Real bootstrap installs/builds external projects, loads services, can push backups, restarts desktop processes, starts Botlake, and may change Tailscale serving.
 
 Use a user-approved disposable Mac/VM for cold installation, privileged/PAM convergence, service loading, and reboot persistence. Homebrew/package availability and macOS integration need a real Mac; Touch ID, TCC, clipboard, and interactive desktop/session behavior need user verification.
