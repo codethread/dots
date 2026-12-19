@@ -24,7 +24,12 @@ const {HOME, MISE_YES, REVIEWED} = process.env;
 if (process.stdin.isTTY || process.stdout.isTTY || process.stderr.isTTY) process.exit(90);
 if (process.env.CI !== undefined) process.exit(91);
 appendFileSync(HOME + '/calls', [label, MISE_YES, ...args].join(' ') + '\\n');
-if (args[1] === 'diff') {
+if (args[0] === 'bootstrap' && args[1] === 'macos') {
+  // LaunchAgent status, as the fixture sets it.
+  if (existsSync('launchd-fail')) process.exit(5);
+  const status = Bun.file('launchd.json');
+  process.stdout.write((await status.exists()) ? await status.text() : '{}');
+} else if (args[1] === 'diff') {
   console.error('mise WARN  preview warning');
   const patch = Bun.file('patch');
   if (await patch.exists()) process.stdout.write(await patch.text());
@@ -93,8 +98,10 @@ async function invoke({script, cwd, args, answer, env = {}}: Invocation) {
 		code = status;
 		output = out + err;
 	}
-	const calls = await Bun.file(join(home, "calls")).text();
-	return {code, output: Bun.stripANSI(output), calls: calls.trim().split("\n")};
+	const calls = await Bun.file(join(home, "calls"))
+		.text()
+		.catch(() => "");
+	return {code, output: Bun.stripANSI(output), calls: calls.trim().split("\n").filter(Boolean)};
 }
 
 // The reviewer, run from any mise project, Dots included.
@@ -223,16 +230,23 @@ for (const verbose of [false, true]) {
 // Unattended mode: an authorised run saves the review it would have shown, then proceeds.
 
 const unattended = {SETUP_REVIEW_UNATTENDED: "1"};
+const status = "project 0 bootstrap macos launchd-agents status --json";
 const saved = async (state = join(home, ".local/state")) => {
 	const dir = join(state, "setup-review");
-	return {dir, files: await readdir(dir).catch(() => [] as string[])};
+	const files = await readdir(dir).catch(() => [] as string[]);
+	return {dir, files: files.filter((name) => name.endsWith(".diff"))};
 };
 
 test("unattended bootstrap saves the private diff, names it, and applies the same digest", async () => {
 	await Bun.write(join(project, "patch"), "project patch");
 	const {code, output, calls} = await runReviewed(["bootstrap", "--update"], undefined, unattended);
 	expect(code, output).toBe(0);
-	expect(calls).toEqual(["project 0 dot diff", "project 0 bootstrap --yes --update", "project 0 dot diff"]);
+	expect(calls).toEqual([
+		status,
+		"project 0 dot diff",
+		"project 0 bootstrap --yes --update",
+		"project 0 dot diff",
+	]);
 	const {dir, files} = await saved();
 	expect(files).toHaveLength(1);
 	expect(files[0]).toMatch(/^fixture-project-\d{8}T\d{9}Z\.diff$/);
@@ -271,7 +285,7 @@ test("unattended does not weaken the later check", async () => {
 	expect(code, output).toBe(1);
 	expect(output).toContain("fixture-project dotfiles changed; rerun");
 	expect(output).not.toContain("late change");
-	expect(calls).toEqual(["project 0 dot diff", "project 0 bootstrap --yes", "project 0 dot diff"]);
+	expect(calls).toEqual([status, "project 0 dot diff", "project 0 bootstrap --yes", "project 0 dot diff"]);
 });
 
 for (const value of ["0", "", "true", "yes"]) {
@@ -286,3 +300,137 @@ for (const value of ["0", "", "true", "yes"]) {
 		expect((await saved()).files).toEqual([]);
 	});
 }
+
+// The supervisor gate: unattended, never rewrite the LaunchAgent that runs Pitchfork.
+
+const agents = (pitchfork?: string) =>
+	JSON.stringify({
+		launchd: {
+			available: true,
+			agents: [
+				{name: "syncengine", label: "dev.mise.syncengine", state: "differs"},
+				...(pitchfork ? [{name: "pitchfork", label: "dev.mise.pitchfork", state: pitchfork}] : []),
+			],
+		},
+	});
+
+const refusals: [string, string | undefined][] = [
+	["differs", agents("differs")],
+	["missing", agents("missing")],
+	["unloaded", agents("unloaded")],
+	["not JSON", "launchd: 2 agents"],
+	["no agent list", JSON.stringify({launchd: {available: true}})],
+	["status failed", undefined],
+];
+for (const [name, report] of refusals) {
+	test(`unattended bootstrap refuses when mise would rewrite Pitchfork's agent or cannot say (${name})`, async () => {
+		await Bun.write(join(project, "patch"), "project patch");
+		if (report === undefined) await Bun.write(join(project, "launchd-fail"), "");
+		else await Bun.write(join(project, "launchd.json"), report);
+		const {code, output, calls} = await runReviewed(["bootstrap"], undefined, unattended);
+		expect(code, output).toBe(76);
+		expect(calls).toEqual([status]);
+		const refusal = output.split("\n").filter((line) => line.includes("Pitchfork"));
+		expect(refusal).toHaveLength(1);
+		expect(refusal[0]).toContain("SETUP_REVIEW_ALLOW_SUPERVISOR=1");
+		expect(output).not.toContain("project patch");
+		expect((await saved()).files).toEqual([]);
+	});
+}
+
+const allowed: [string, string][] = [
+	["loaded", agents("loaded")],
+	["not declared", agents()],
+	["no agents", "{}"],
+	["launchd unavailable", JSON.stringify({launchd: {available: false, reason: "not macOS"}})],
+];
+for (const [name, report] of allowed) {
+	test(`unattended bootstrap applies when mise leaves Pitchfork's agent alone (${name})`, async () => {
+		await Bun.write(join(project, "launchd.json"), report);
+		const {code, output, calls} = await runReviewed(["bootstrap"], undefined, unattended);
+		expect(code, output).toBe(0);
+		expect(calls).toEqual([status, "project 0 dot diff", "project 0 bootstrap --yes", "project 0 dot diff"]);
+	});
+}
+
+test("the gate is skipped attended or with SETUP_REVIEW_ALLOW_SUPERVISOR=1", async () => {
+	await Bun.write(join(project, "launchd.json"), agents("differs"));
+	for (const env of [{}, {...unattended, SETUP_REVIEW_ALLOW_SUPERVISOR: "1"}]) {
+		await rm(join(home, "calls"), {force: true});
+		const {code, output, calls} = await runReviewed(["bootstrap"], undefined, env);
+		expect(code, output).toBe(0);
+		expect(calls).toEqual(["project 0 dot diff", "project 0 bootstrap --yes", "project 0 dot diff"]);
+	}
+});
+
+// The host-wide setup lock.
+
+async function holdLock(env: Record<string, string> = {}) {
+	const script = "touch held; while [ ! -e release ]; do sleep 0.02; done";
+	const holder = Bun.spawn([process.execPath, reviewed, "lock", "--", "sh", "-c", script], {
+		cwd: project,
+		env: {PATH: `${home}:${dirname(process.execPath)}:/usr/bin:/bin`, HOME: home, ...env},
+		stdio: ["ignore", "ignore", "ignore"],
+	});
+	while (!(await Bun.file(join(project, "held")).exists())) await Bun.sleep(20);
+	return {
+		holder,
+		async release() {
+			await Bun.write(join(project, "release"), "");
+			return holder.exited;
+		},
+	};
+}
+
+test("lock runs the command holding the lock, marks it held and returns its status", async () => {
+	const marked = await runReviewed(["lock", "--", "sh", "-c", 'echo "held=$SETUP_REVIEW_LOCK_HELD"; exit 7']);
+	expect(marked.code, marked.output).toBe(7);
+	expect(marked.output).toContain("held=1");
+	for (const args of [["lock"], ["lock", "--"], ["lock", "sh"]]) {
+		const {code, output} = await runReviewed(args);
+		expect(code, output).toBe(1);
+		expect(output).toContain("Usage: mise-reviewed");
+	}
+});
+
+test("a second lock or bootstrap is busy (75, one line naming the holder) until the holder exits", async () => {
+	const {holder, release} = await holdLock();
+	try {
+		const busy = await runReviewed(["lock", "--", "touch", "ran"]);
+		expect(busy.code, busy.output).toBe(75);
+		expect(busy.output.trim().split("\n")).toEqual([expect.stringContaining(`pid ${holder.pid}`)]);
+		expect(await Bun.file(join(project, "ran")).exists()).toBe(false);
+		const bootstrap = await runReviewed(["bootstrap"], undefined, unattended);
+		expect(bootstrap.code, bootstrap.output).toBe(75);
+		expect(bootstrap.calls).toEqual([]);
+	} finally {
+		expect(await release()).toBe(0);
+	}
+	const free = await runReviewed(["lock", "--", "touch", "ran"]);
+	expect(free.code, free.output).toBe(0);
+	expect(await Bun.file(join(project, "ran")).exists()).toBe(true);
+});
+
+test("a holder's descendants inherit the lock: nested lock and bootstrap run", async () => {
+	const nested = await runReviewed([
+		"lock",
+		"--",
+		process.execPath,
+		reviewed,
+		"lock",
+		"--",
+		process.execPath,
+		reviewed,
+		"bootstrap",
+	]);
+	expect(nested.code, nested.output).toBe(0);
+	expect(nested.calls).toEqual(["project 0 dot diff", "project 0 bootstrap --yes", "project 0 dot diff"]);
+	// The mark alone is what a nested converge sees while its parent holds the lock.
+	const {release} = await holdLock();
+	try {
+		const inherited = await runReviewed(["bootstrap"], undefined, {SETUP_REVIEW_LOCK_HELD: "1"});
+		expect(inherited.code, inherited.output).toBe(0);
+	} finally {
+		await release();
+	}
+});

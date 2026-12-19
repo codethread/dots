@@ -87,19 +87,20 @@ rm -f \
 post-tools = 'BOTLAKE_PROFILE="{{ vars.service_profile }}" "{{ config_root }}/boot/start-botlake.sh"'
 
 # Only the reviewer gets a terminal. Mise still owns bootstrap and dotfile writes.
+# Both converge under the host-wide setup lock: a second converge exits 75 instead of overlapping.
 [tasks.default]
 description = "Apply full workstation setup"
 depends = ["install"]
 quiet = true
 raw = true
-run = "bun oven/bin/mise-reviewed.ts bootstrap"
+run = "bun oven/bin/mise-reviewed.ts lock -- bun oven/bin/mise-reviewed.ts bootstrap"
 
 [tasks.update]
 description = "Update repositories and apply full workstation setup"
 depends = ["install"]
 quiet = true
 raw = true
-run = "bun oven/bin/mise-reviewed.ts bootstrap --update"
+run = "bun oven/bin/mise-reviewed.ts lock -- bun oven/bin/mise-reviewed.ts bootstrap --update"
 
 [tasks.install]
 description = "Install locked repository workspace dependencies"
@@ -256,6 +257,17 @@ auth       sufficient     pam_tid.so
 run = '. "$HOME/dev/dots/config/env/base.sh" && exec home/.local/bin/codex-usage-refresh'
 # Pitchfork cron includes seconds: run at second zero of every minute.
 cron = "0 * * * * *"
+oneshot = true
+boot_start = true
+retry = false
+
+# One unattended converge tick for this host's registered entry point (Dots unless
+# ~/.config/setup-review/entry.json names another), under the setup lock. See docs/components.md.
+[daemons.setup-auto]
+# The login baseline supplies PATH and the host's MISE_ENV.
+run = '. "$HOME/dev/dots/config/env/base.sh" && exec bun oven/bin/mise-reviewed.ts auto'
+# Pitchfork cron includes seconds: every ten minutes, at second zero.
+cron = "0 */10 * * * *"
 oneshot = true
 boot_start = true
 retry = false
