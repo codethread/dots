@@ -32,14 +32,17 @@ check      Fail unless the current preview still matches SETUP_REVIEW. Use it in
            project's \`pre-dotfiles\` hook: \`mise-reviewed check\`.
 
 Without a terminal, a non-empty diff stops the run without printing the patch.
-Neither --yes nor CI bypasses review. -h, --help  Show help.
+Neither --yes nor CI bypasses review. With SETUP_REVIEW_UNATTENDED=1 a non-empty diff is
+instead saved, privately, to \${XDG_STATE_HOME:-~/.local/state}/setup-review/<project>-<UTC time>.diff,
+its path is printed and the run continues exactly as an approved one. The variable carries
+into nested converges. An empty diff saves nothing. -h, --help  Show help.
 `;
 
 const usage = "Usage: mise-reviewed bootstrap [--update] [--skip-dirty] | link TARGET... | check";
 
 async function review(name: string, targets: string[], line: Line) {
 	const diff = await createPreview(line)(".", targets);
-	if (diff) await approve(`${name}\n${diff}`);
+	if (diff) await approve(name, `${name}\n${diff}`);
 	return diff;
 }
 

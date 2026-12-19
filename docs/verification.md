@@ -1,6 +1,6 @@
 # Verification
 
-Documentation-only edits need the documentation checks. A request to change something in dots authorizes fixing, verifying, landing and rolling out that change on this machine unless the user says hold. Use the narrowest rollout step that delivers it. A request to inspect or advise authorizes no rollout. Other real-home applies, service operations, and host bootstrap require explicit user authorization.
+Documentation-only edits need the documentation checks. A request to change something in dots authorizes fixing, verifying, landing and rolling out that change on this machine unless the user says hold. Use the narrowest rollout step that delivers it. A request to inspect or advise authorizes no rollout. The user has given agents standing permission to converge a host: run `SETUP_REVIEW_UNATTENDED=1 mise run` (or `mise run update`) from the host's entry point, which saves the dotfile diff it would have shown to `${XDG_STATE_HOME:-$HOME/.local/state}/setup-review/` instead of prompting (see [Dotfile review](components.md#dotfile-review); the saved diffs are private). Do not improvise other native mise applies. Other real-home applies, service operations, and host bootstrap require explicit user authorization.
 
 ## Documentation
 

@@ -1,4 +1,7 @@
 // :module: Review native `mise dot diff` output and run mise with the approved digest.
+import {chmod, mkdir, writeFile} from "node:fs/promises";
+import {homedir} from "node:os";
+import {join} from "node:path";
 import {createInterface} from "node:readline";
 import {Readable} from "node:stream";
 import {confirm, isCancel} from "@clack/prompts";
@@ -73,8 +76,29 @@ export function createMise(line: Line) {
 	};
 }
 
-/** Reject unless the operator approves the entire review. */
-export async function approve(review: string) {
+/** `SETUP_REVIEW_UNATTENDED=1` lets an authorised run save the review instead of asking for it. */
+export function unattended() {
+	return process.env.SETUP_REVIEW_UNATTENDED === "1";
+}
+
+/** Save the review that would have been shown; returns the file. Both are private. */
+async function saveReview(project: string, review: string) {
+	const state = process.env.XDG_STATE_HOME || join(process.env.HOME || homedir(), ".local/state");
+	const dir = join(state, "setup-review");
+	await mkdir(dir, {recursive: true});
+	await chmod(dir, 0o700);
+	const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(".", "");
+	const file = join(dir, `${project}-${stamp}.diff`);
+	await writeFile(file, review, {mode: 0o600, flag: "wx"});
+	return file;
+}
+
+/** Reject unless the operator approves the entire review; unattended runs save it and continue. */
+export async function approve(project: string, review: string) {
+	if (unattended()) {
+		console.log(`Unattended: dotfile diff saved to ${await saveReview(project, review)}`);
+		return;
+	}
 	if (!process.stdin.isTTY || !process.stdout.isTTY) {
 		throw new Error("Dotfiles differ; rerun in a terminal to review changes.");
 	}

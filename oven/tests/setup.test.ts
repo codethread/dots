@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, expect, test} from "bun:test";
-import {chmod, mkdir, mkdtemp, rm} from "node:fs/promises";
+import {chmod, mkdir, mkdtemp, readdir, rm, stat} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {dirname, join} from "node:path";
 
@@ -218,4 +218,71 @@ for (const verbose of [false, true]) {
 			expect(output).toContain("stderr detail");
 		},
 	);
+}
+
+// Unattended mode: an authorised run saves the review it would have shown, then proceeds.
+
+const unattended = {SETUP_REVIEW_UNATTENDED: "1"};
+const saved = async (state = join(home, ".local/state")) => {
+	const dir = join(state, "setup-review");
+	return {dir, files: await readdir(dir).catch(() => [] as string[])};
+};
+
+test("unattended bootstrap saves the private diff, names it, and applies the same digest", async () => {
+	await Bun.write(join(project, "patch"), "project patch");
+	const {code, output, calls} = await runReviewed(["bootstrap", "--update"], undefined, unattended);
+	expect(code, output).toBe(0);
+	expect(calls).toEqual(["project 0 dot diff", "project 0 bootstrap --yes --update", "project 0 dot diff"]);
+	const {dir, files} = await saved();
+	expect(files).toHaveLength(1);
+	expect(files[0]).toMatch(/^fixture-project-\d{8}T\d{9}Z\.diff$/);
+	const file = join(dir, files[0]);
+	expect(await Bun.file(file).text()).toBe("fixture-project\nproject patch");
+	expect((await stat(file)).mode & 0o777).toBe(0o600);
+	expect((await stat(dir)).mode & 0o777).toBe(0o700);
+	expect(output).toContain(file);
+	expect(output).not.toContain("project patch");
+	expect((await Bun.file(join(home, "reviews")).text()).trim()).toBe(sha256("project patch"));
+});
+
+test("unattended link saves its diff under XDG_STATE_HOME and applies only its targets", async () => {
+	await Bun.write(join(project, "patch"), "project patch");
+	const state = join(home, "elsewhere");
+	const {code, output, calls} = await runReviewed(["link", "a"], undefined, {
+		...unattended,
+		XDG_STATE_HOME: state,
+	});
+	expect(code, output).toBe(0);
+	expect(calls).toEqual(["project 0 dot diff a", "project 0 dot diff a", "project 0 dot apply --yes a"]);
+	expect((await saved(state)).files).toHaveLength(1);
+	expect((await saved()).files).toEqual([]);
+});
+
+test("unattended with no diff saves nothing", async () => {
+	const {code, output} = await runReviewed(["bootstrap"], undefined, unattended);
+	expect(code, output).toBe(0);
+	expect(await saved()).toMatchObject({files: []});
+});
+
+test("unattended does not weaken the later check", async () => {
+	await Bun.write(join(project, "patch"), "project patch");
+	await Bun.write(join(project, "drift"), "");
+	const {code, output, calls} = await runReviewed(["bootstrap"], undefined, unattended);
+	expect(code, output).toBe(1);
+	expect(output).toContain("fixture-project dotfiles changed; rerun");
+	expect(output).not.toContain("late change");
+	expect(calls).toEqual(["project 0 dot diff", "project 0 bootstrap --yes", "project 0 dot diff"]);
+});
+
+for (const value of ["0", "", "true", "yes"]) {
+	test(`only SETUP_REVIEW_UNATTENDED=1 skips review (${JSON.stringify(value)})`, async () => {
+		await Bun.write(join(project, "patch"), "private patch");
+		const {code, output, calls} = await runReviewed(["bootstrap"], undefined, {
+			SETUP_REVIEW_UNATTENDED: value,
+		});
+		expect(code, output).toBe(1);
+		expect(calls).toEqual(["project 0 dot diff"]);
+		expect(output).not.toContain("private patch");
+		expect((await saved()).files).toEqual([]);
+	});
 }
