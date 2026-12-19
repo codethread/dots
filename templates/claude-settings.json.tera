@@ -1,7 +1,6 @@
 {#- Work config (~/.claude): the shared base plus the workfiles overlay, which a repo may install
-   without owning this output. templates/claude-settings-personal.json.tera renders the same base
-   for ~/.config/claude without it; keep the render line in step. read_file paths resolve from
-   .mise/conf.d, the declaring fragment. -#}
+   without owning this output. Rendered by claude-settings, as templates/claude-settings-personal.json.tera
+   renders ~/.config/claude without the overlay. -#}
 {#- Agent and ListAgents are denied per session by cl: a deny here could not be lifted by its --agent-tool. -#}
 {#- claude.ai connectors are off by default. disableClaudeAiConnectors is any-source-true, but this env
    default can be overridden per session: --settings '{"env":{"ENABLE_CLAUDEAI_MCP_SERVERS":"true"}}'. -#}
@@ -9,5 +8,6 @@
    (working/blocked/done), which that variable disables. Claude manages the tab title again, which was irritating
    in tmux (the reason the variable was set). Restore it if the Rex test fails or tmux regresses. -#}
 {%- set overlay = env.HOME ~ "/.config/claude/settings-overlay.json" -%}
-{%- if overlay is not file -%}{%- set overlay = "/dev/null" -%}{%- endif -%}
-{{- exec(command="printf '%s' " ~ (read_file(path="../../templates/claude-settings.base.json") | quote) ~ " | /opt/homebrew/bin/jq -Se --arg home " ~ (env.HOME | quote) ~ " --arg config_dir '~/.claude' --arg shell " ~ (exec(command="command -v bash") | quote) ~ " --slurpfile overlay " ~ (overlay | quote) ~ " " ~ (read_file(path="../../templates/claude-settings.jq") | quote)) }}
+{%- set flags = "--config-dir '~/.claude'" -%}
+{%- if overlay is file -%}{%- set flags = flags ~ " --overlay " ~ (overlay | quote) -%}{%- endif -%}
+{{- exec(command="../../home/.local/bin/claude-settings " ~ flags) }}

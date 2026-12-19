@@ -1,0 +1,56 @@
+#!/usr/bin/env zsh
+# :module: Print the rendered Claude settings for one config dir
+#
+# Renders the shared base (templates/claude-settings.base.json) through
+# templates/claude-settings.jq. The base is found from this script's real
+# location, so a link in ~/.local/bin and the checkout itself both work.
+
+set -euo pipefail
+
+usage() {
+    cat <<'USAGE'
+Usage: claude-settings --config-dir DIR [--overlay FILE]
+
+Print the rendered Claude settings JSON to stdout.
+
+  --config-dir DIR   the literal config dir string the base substitutes
+                     (~/.claude or ~/.config/claude)
+  --overlay FILE     JSON object deep-merged over the base; permission lists
+                     are unioned, so an overlay lists only its additions
+  -h, --help         show this help
+
+Without --overlay the base is rendered alone. A missing base, or an overlay
+that is unreadable or not one JSON object, exits non-zero with a message on
+stderr.
+USAGE
+}
+
+die() { print -u2 -- "claude-settings: $*"; exit 1; }
+
+config_dir=
+overlay=
+while (( $# )); do
+    case $1 in
+        -h|--help) usage; exit 0 ;;
+        --config-dir) (( $# > 1 )) || die "--config-dir needs a value"; config_dir=$2; shift 2 ;;
+        --overlay) (( $# > 1 )) || die "--overlay needs a value"; overlay=$2; shift 2 ;;
+        *) usage >&2; die "unknown argument: $1" ;;
+    esac
+done
+[[ -n $config_dir ]] || { usage >&2; die "--config-dir is required"; }
+
+templates=${0:A:h:h:h:h}/templates
+base=$templates/claude-settings.base.json
+program=$templates/claude-settings.jq
+[[ -r $base ]] || die "missing base: $base"
+[[ -r $program ]] || die "missing jq program: $program"
+[[ -z $overlay || -r $overlay ]] || die "unreadable overlay: $overlay"
+
+bash_path=$(command -v bash) || die "bash not found"
+
+jq -Se \
+    --arg home "$HOME" \
+    --arg config_dir "$config_dir" \
+    --arg shell "$bash_path" \
+    --slurpfile overlay "${overlay:-/dev/null}" \
+    -f "$program" "$base" || die "render failed${overlay:+ (overlay: $overlay)}"
