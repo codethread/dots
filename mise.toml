@@ -130,6 +130,7 @@ bun oven/bin/mise-reviewed.ts link \
   "$HOME/.config/claude/CLAUDE.md" \
   "$HOME/.config/codex/config.toml/instructions" \
   "$HOME/.pi/agent/APPEND_SYSTEM.md" \
+  "$HOME/.pi/agent/extensions/account-guard/settings.json" \
   "$HOME/.local/bin/pi" \
   "$HOME/.local/bin/gitwatch" \
   "$HOME/.local/bin/account-guard" \
@@ -221,6 +222,11 @@ template = "tera"
 
 [dotfiles."~/.pi/agent/APPEND_SYSTEM.md"]
 source = "templates/agents/pi.md.tera"
+mode = "template"
+
+# Names the work policy only where CT_USER=work; see the template.
+[dotfiles."~/.pi/agent/extensions/account-guard/settings.json"]
+source = "templates/pi-account-guard-settings.json.tera"
 mode = "template"
 
 # Workstation setup.

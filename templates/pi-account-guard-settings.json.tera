@@ -1,0 +1,28 @@
+{#- Pi account-guard config (~/.pi/agent/extensions/account-guard/settings.json). The work policy is
+   deployed by the work layer, and a missing policy denies, so only a work-realm host (CT_USER=work in
+   the render environment) names it; elsewhere every call uses the personal policy. -#}
+{%- if get_env(name="CT_USER", default="") == "work" -%}
+{
+  "command": "~/.local/bin/account-guard",
+  "providers": {
+    "openai": "~/.config/account-guard/work.json",
+    "openai-codex": "~/.config/account-guard/personal.json"
+  },
+  "cwd": [
+    {
+      "path": "~/pb",
+      "policy": "~/.config/account-guard/work.json"
+    }
+  ],
+  "default": "~/.config/account-guard/personal.json"
+}
+{%- else -%}
+{
+  "command": "~/.local/bin/account-guard",
+  "providers": {
+    "openai-codex": "~/.config/account-guard/personal.json"
+  },
+  "cwd": [],
+  "default": "~/.config/account-guard/personal.json"
+}
+{%- endif %}
