@@ -20,8 +20,8 @@ Print the rendered Claude settings JSON to stdout.
   -h, --help         show this help
 
 Without --overlay the base is rendered alone. A missing base, or an overlay
-that is unreadable or not one JSON object, exits non-zero with a message on
-stderr.
+that is unreadable or not exactly one JSON object (an empty file, null and
+false included), exits non-zero with a message on stderr.
 USAGE
 }
 
@@ -52,5 +52,6 @@ jq -Se \
     --arg home "$HOME" \
     --arg config_dir "$config_dir" \
     --arg shell "$bash_path" \
+    --argjson overlay_given "${${overlay:+true}:-false}" \
     --slurpfile overlay "${overlay:-/dev/null}" \
     -f "$program" "$base" || die "render failed${overlay:+ (overlay: $overlay)}"

@@ -21,7 +21,15 @@ beforeAll(async () => {
 afterAll(() => rm(scratch, {recursive: true, force: true}));
 
 async function run(...args: string[]) {
-	const proc = Bun.spawn([command, ...args], {stdout: "pipe", stderr: "pipe"});
+	return runWith(undefined, ...args);
+}
+
+async function runWith(stdin: string | undefined, ...args: string[]) {
+	const proc = Bun.spawn([command, ...args], {
+		stdin: stdin === undefined ? "ignore" : new Blob([stdin]),
+		stdout: "pipe",
+		stderr: "pipe",
+	});
 	const [stdout, stderr, code] = await Promise.all([
 		new Response(proc.stdout).text(),
 		new Response(proc.stderr).text(),
@@ -72,16 +80,50 @@ test("an overlay overrides keys and only adds permissions", async () => {
 	expect(settings.permissions.additionalDirectories).toContain("~/.claude");
 });
 
-test.each([
+const notOneObject = [
+	["empty", ""],
+	["null", "null"],
+	["false", "false"],
+	["a string", '"x"'],
 	["malformed JSON", "{not json"],
-	["not an object", "[1]"],
+	["an array", "[1]"],
 	["two documents", "{} {}"],
-])("a %s overlay exits non-zero with a message and no settings", async (name, text) => {
+] as const;
+
+test.each(
+	notOneObject,
+)("a %s overlay file exits non-zero with a message and no settings", async (name, text) => {
 	const file = await overlay(`bad-${name.replaceAll(" ", "-")}.json`, text);
 	const {stdout, stderr, code} = await run("--config-dir", "~/.claude", "--overlay", file);
 	expect(code).not.toBe(0);
 	expect(stdout).toBe("");
 	expect(stderr).toContain("claude-settings:");
+});
+
+test.each(
+	notOneObject,
+)("a %s overlay on stdin exits non-zero with a message and no settings", async (_name, text) => {
+	const {stdout, stderr, code} = await runWith(text, "--config-dir", "~/.claude", "--overlay", "/dev/stdin");
+	expect(code).not.toBe(0);
+	expect(stdout).toBe("");
+	expect(stderr).toContain("claude-settings:");
+});
+
+test("an object overlay on stdin renders like the same file", async () => {
+	const text = JSON.stringify({cleanupPeriodDays: 1});
+	const file = await overlay("stdin-twin.json", text);
+	const fromFile = await run("--config-dir", "~/.claude", "--overlay", file);
+	const fromStdin = await runWith(text, "--config-dir", "~/.claude", "--overlay", "/dev/stdin");
+	expect(fromStdin.code).toBe(0);
+	expect(fromStdin.stdout).toBe(fromFile.stdout);
+	expect(JSON.parse(fromStdin.stdout).cleanupPeriodDays).toBe(1);
+});
+
+test("an empty object overlay renders the base", async () => {
+	const alone = await run("--config-dir", "~/.claude");
+	const {stdout, code} = await runWith("{}", "--config-dir", "~/.claude", "--overlay", "/dev/stdin");
+	expect(code).toBe(0);
+	expect(stdout).toBe(alone.stdout);
 });
 
 test("an unreadable overlay and a missing config dir fail", async () => {
