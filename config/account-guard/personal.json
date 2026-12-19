@@ -1,0 +1,5 @@
+{
+  "denyTouch": ["~/pb"],
+  "allow": ["~/pb/adam.hall/work.spool"],
+  "message": "This session is on the personal account, which stays out of the work tree (~/pb). Do work-tree work from the Workfiles lake on the work account; to use the personal account here on purpose, start it with `cl --mine` from that directory."
+}

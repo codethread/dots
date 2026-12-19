@@ -1,3 +1,4 @@
-{#- Personal config (~/.config/claude): the shared base, rendered by claude-settings. exec runs from
-   .mise/conf.d, the declaring fragment, so the command path is relative to it. -#}
-{{- exec(command="../../home/.local/bin/claude-settings --config-dir '~/.config/claude'") }}
+{#- Personal config (~/.config/claude): the shared base plus the personal overlay (the account guard's
+   PreToolUse hook), rendered by claude-settings. exec runs from .mise/conf.d, the declaring fragment,
+   so both paths are relative to it. -#}
+{{- exec(command="../../home/.local/bin/claude-settings --config-dir '~/.config/claude' --overlay ../../templates/claude-settings-personal-overlay.json") }}

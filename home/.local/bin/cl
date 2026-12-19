@@ -6,7 +6,8 @@
 # sessions, no MCP servers unless chosen with --mcp (--strict-mcp-config),
 # claude.ai connectors off (shared settings.json), Artifact and agent tools off
 # (both are one-way, so cl sets them per session), an appended forge prompt, and
-# the personal config dir (--mine) outside ~/pb.
+# the personal config dir (--mine) outside ~/pb. A personal session refuses to
+# start in ~/pb unless --mine asks for it there.
 # Other arguments pass to `claude`.
 
 set -euo pipefail
@@ -27,7 +28,9 @@ cl options:
       --agent-tool            enable the Agent and ListAgents tools (default: off)
   -m, --mine                  use the personal config dir ~/.config/claude
                               (default outside ~/pb; botlake agents follow their
-                              lake, nested sessions their parent)
+                              lake, nested sessions their parent); a personal
+                              session in ~/pb needs it, and the account guard
+                              then allows only that directory
       --output-style <style>  session output style (default: pairing, unless --print)
       --thinking <level>      set Claude's effort (low, medium, high, xhigh, max)
       --settings <json|file>  session settings, merged with cl's own
@@ -67,7 +70,7 @@ case ${1:-} in
         exec claude "$@" ;;
 esac
 
-safe=0 mcp_work=0 mcp_all=0 artifact=0 agent_tool=0 printing=0 dry_run=0 style='' settings='{}' user_prompt=''
+safe=0 mine=0 mcp_work=0 mcp_all=0 artifact=0 agent_tool=0 printing=0 dry_run=0 style='' settings='{}' user_prompt=''
 args=() mcps=()
 while (($#)); do
     case $1 in
@@ -85,7 +88,7 @@ while (($#)); do
             shift ;;
         --artifact) artifact=1 ;;
         --agent-tool) agent_tool=1 ;;
-        -m|--mine) export CLAUDE_CONFIG_DIR="$HOME/.config/claude" ;;
+        -m|--mine) mine=1; export CLAUDE_CONFIG_DIR="$HOME/.config/claude" ;;
         --dry-run) dry_run=1 ;;
         -h|--help) usage; exec claude --help ;;
         -p|--print) printing=1; args+=("$1") ;;
@@ -106,6 +109,20 @@ while (($#)); do
     esac
     shift
 done
+
+# The personal account stays out of ~/pb: it would load work instructions before
+# any hook runs. --mine there is the user's explicit choice, so the account guard
+# allows that directory (and only it) for this session and its children.
+allow=''
+if [[ ${CLAUDE_CONFIG_DIR:-} == "$HOME/.config/claude" ]] && under_pb "$PWD"; then
+    if ((mine)); then
+        allow=$PWD
+        export ACCOUNT_GUARD_ALLOW="$allow"
+    else
+        echo 'cl: refusing a personal-account session in ~/pb; pass --mine to use it here on purpose, or work from the Workfiles lake on the work account' >&2
+        exit 2
+    fi
+fi
 
 # --settings accepts a file like claude does; cl merges it into one object.
 if [[ -f $settings ]]; then
@@ -146,6 +163,7 @@ cmd+=("${args[@]}")
 
 if ((dry_run)); then
     [[ -z ${CLAUDE_CONFIG_DIR:-} ]] || printf 'CLAUDE_CONFIG_DIR=%q ' "$CLAUDE_CONFIG_DIR"
+    [[ -z $allow ]] || printf 'ACCOUNT_GUARD_ALLOW=%q ' "$allow"
     printf '%q ' "${cmd[@]}"
     echo
     exit 0

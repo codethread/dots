@@ -148,3 +148,29 @@ test("works through a link elsewhere, as ~/.local/bin does", async () => {
 	const proc = Bun.spawn([link, "--config-dir", "~/.claude"], {stdout: "pipe"});
 	expect(await new Response(proc.stdout).text()).toBe(direct.stdout);
 });
+
+test("the personal overlay adds only the account guard's PreToolUse hook", async () => {
+	const alone = await run("--config-dir", "~/.config/claude");
+	const personal = await run(
+		"--config-dir",
+		"~/.config/claude",
+		"--overlay",
+		join(root, "templates/claude-settings-personal-overlay.json"),
+	);
+	expect(personal.code).toBe(0);
+	const settings = JSON.parse(personal.stdout);
+	expect(settings.hooks.PreToolUse).toEqual([
+		{
+			matcher: "Read|Edit|Write|NotebookEdit|Grep|Glob|Bash",
+			hooks: [
+				{
+					type: "command",
+					command: '"$HOME/.local/bin/account-guard" --policy "$HOME/.config/account-guard/personal.json"',
+					timeout: 10,
+				},
+			],
+		},
+	]);
+	delete settings.hooks.PreToolUse;
+	expect(settings).toEqual(JSON.parse(alone.stdout));
+});

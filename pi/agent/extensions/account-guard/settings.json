@@ -1,0 +1,14 @@
+{
+  "command": "~/.local/bin/account-guard",
+  "providers": {
+    "openai": "~/.config/account-guard/work.json",
+    "openai-codex": "~/.config/account-guard/personal.json"
+  },
+  "cwd": [
+    {
+      "path": "~/pb",
+      "policy": "~/.config/account-guard/work.json"
+    }
+  ],
+  "default": "~/.config/account-guard/personal.json"
+}
