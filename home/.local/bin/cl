@@ -130,7 +130,7 @@ if [[ ${CLAUDE_CONFIG_DIR:-} == "$HOME/.config/claude" ]] && under_pb "$PWD"; th
     elif inherited_allows; then
         allow=$ACCOUNT_GUARD_ALLOW
     else
-        echo 'cl: refusing a personal-account session in ~/pb; pass --mine to use it here on purpose, or work from the Workfiles lake on the work account' >&2
+        echo 'cl: refusing a personal-account session in ~/pb; pass --mine to use it here on purpose, or work from the lake of the work layer on the work account' >&2
         exit 2
     fi
 fi

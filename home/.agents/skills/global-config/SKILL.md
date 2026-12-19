@@ -6,7 +6,7 @@ description: Use when changing dots, global settings or anything outside the cur
 A change outside the current project belongs to the repository that owns it:
 
 - `~/dev/dots/` owns shared tools, dotfiles and their configuration.
-- `~/pb/adam.hall/workfiles/` owns work-specific setup, on a work device.
+- The work layer's checkout owns work-specific setup, on a work device.
 
 Check alignment with that repository's own guidance before changing anything, by having an agent run in the lake that owns it. Start from any session, whichever account it is on. A work-account session must not edit Dots itself: its guard denies the edit and points at this handoff.
 
