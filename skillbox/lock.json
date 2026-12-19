@@ -41,7 +41,7 @@
           "path": "skillbox/local/pi-agent-instructions"
         }
       ],
-      "sourceHash": "fbe28984b24f2159142df0a01665ca6115227c767d2775f27c2ea4e944a47b4a"
+      "sourceHash": "ef74f77e9db0f0fccaa45af35a9b4d0aaafc8e3002f38e7093cc419227fe5ff1"
     }
   },
   "installed": {
@@ -53,17 +53,17 @@
     "disk-cleanup": {
       "bundle": "local",
       "directory": "disk-cleanup",
-      "hash": "abda67887841aacbfe6ce6de435353344f564e11be1ee632b8c9ec9ee0410da1"
+      "hash": "ee0478613e0d92c807ff8f11da08a8d36aa52d79178183a728fb38828d39415b"
     },
     "mise": {
       "bundle": "local",
       "directory": "mise",
-      "hash": "8dfe4f628cc3572abd52e14c4195a573ed931d84cc7863f90c6c9d8c45a8a369"
+      "hash": "a186ddbd0891d622b3fd93cf29b7ad5d9e0cc40510b5458535c41343ae909cb9"
     },
     "mise-diff": {
       "bundle": "local",
       "directory": "mise-diff",
-      "hash": "034170a95035e276d9fbfb6b8fd47daa6798776de7dc096a89bb223162c2cc74"
+      "hash": "f4645ef2d12238cc2146877cf514b59efc80f7b424fc0f86c130f3a4d6d8d25d"
     },
     "neovim": {
       "bundle": "local",

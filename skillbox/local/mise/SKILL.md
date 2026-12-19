@@ -174,7 +174,7 @@ For this repository, retain the PAM/system prerequisite checks because they prot
 
 ## Deploy services
 
-Read [macOS service deployment](references/macos-services.md) before changing service ownership. Launchd jobs receive a minimal environment, not interactive shell activation. Use durable absolute executable paths, explicit environment, and a durable checkout/config root.
+Read [macOS service deployment]({{link references/macos-services.md}}) before changing service ownership. Launchd jobs receive a minimal environment, not interactive shell activation. Use durable absolute executable paths, explicit environment, and a durable checkout/config root.
 
 Prefer `[bootstrap.services]` for one foreground command across platforms. Prefer raw LaunchAgents for calendar schedules, queue directories, launch events, process type, or explicit launchd controls. A name cannot appear in both because both own `dev.mise.<name>`.
 
