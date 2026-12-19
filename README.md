@@ -19,7 +19,7 @@ curl -fsSL https://raw.githubusercontent.com/codethread/dots/main/boot/boot.sh |
 
 From the dots checkout, run `mise run` for full setup, `mise run update` to update repositories too, or `mise run link` for links, copied skills and global agent instructions only.
 
-Review the rendered dotfile changes in your terminal. Full setup on Work includes the existing Workfiles checkout in the same review. Answer **Yes** to continue. **No**, cancellation or a missing terminal stops setup if there are changes. A clean diff needs no confirmation.
+Review the rendered dotfile changes in your terminal. Answer **Yes** to continue. **No**, cancellation or a missing terminal stops setup if there are changes. A clean diff needs no confirmation.
 
 Use `DOTS_VERBOSE=1 mise run update` for full live output. See [what the review covers](docs/components.md#dotfile-review) before retrying a stopped run.
 

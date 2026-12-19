@@ -10,14 +10,14 @@ import {report, reportError} from "../shared/report";
 
 const HELP = `mise-dot-diff - Preview mise dotfiles and pull JSON template edits into local overlays
 
-Usage: mise-dot-diff [--pull [--write] [--into FILE]] [TARGET ...]
+Usage: mise-dot-diff [--pull --into FILE [--write]] [TARGET ...]
 
 TARGET is a destination, destination/edit-id, or configured source path.
 Without TARGET, preview all drifting whole-file and edit entries.
 Merge entries use mise's native diff: unrelated live keys are preserved.
---pull   Preview live JSON template changes merged into a local overlay.
+--pull   Preview live JSON template changes merged into a local overlay (requires --into).
 --write  Save that overlay (requires --pull).
---into   Choose the overlay file (Claude's template has a default).
+--into   The overlay file to merge into (requires --pull; no template has a default).
 -h, --help  Show help.
 `;
 
@@ -199,7 +199,7 @@ async function previewFile(
 		const desired = await Bun.file(after).text();
 		if (options.pull) {
 			if (!exists) throw new Error(`--pull requires the live target to exist (${entry.target})`);
-			return await pullOverlay({entry, current, desired, options}, runtime);
+			return await pullOverlay({current, desired, options}, runtime);
 		}
 		const normalizedCurrent = normalizeJson(current);
 		const normalizedDesired = normalizeJson(desired);
@@ -228,16 +228,12 @@ async function previewFile(
 }
 
 async function pullOverlay(
-	{entry, current, desired, options}: {entry: Entry; current: string; desired: string; options: Options},
+	{current, desired, options}: {current: string; desired: string; options: Options},
 	runtime: DiffRuntime,
 ) {
 	const live = object(JSON.parse(current), "--pull live JSON");
 	const rendered = object(JSON.parse(desired), "--pull desired JSON");
-	const destination =
-		options.into ??
-		(entry.source?.endsWith("/templates/claude-settings.json.tera")
-			? "~/.config/claude/settings-overlay.json"
-			: undefined);
+	const destination = options.into;
 	if (!destination) throw new Error("--pull needs --into <overlay-file> for this template");
 	const path = expandPath(destination, runtime);
 	const {patch, missing} = overlayChanges(live, rendered);

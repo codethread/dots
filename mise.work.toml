@@ -1,14 +1,7 @@
-# Only the private-repository handoff belongs here; workfiles owns work setup.
-[vars]
-workfiles = "{{ env.HOME }}/pb/adam.hall/workfiles"
-
+# Work adds only what a fresh Mac needs before any private repository can be cloned.
+# Dots no longer calls the private work repository: it layers over Dots and converges itself.
 [bootstrap.packages]
 "brew:glab" = { os = "macos" }
-
-# Run after common dotfiles/tools/services are ready. Workfiles has its own
-# ordered bootstrap, including service preparation before its LaunchAgents.
-[bootstrap.hooks]
-final = 'DOTFILES="{{ config_root }}" "{{ config_root }}/boot/workfiles.sh" git.perkbox.io adam.hall/workfiles "{{ vars.workfiles }}"'
 
 # Work keeps the ~/.claude config dir for cl under ~/pb; see .mise/conf.d/dotfiles.work.toml.
 # Declared beside mise.toml so the template's relative read_file paths still resolve.

@@ -25,24 +25,14 @@ export function createSetupProgress(write: (line: string) => void): SetupProgres
 	const stages = new Set<string>();
 	const warnings = new Set<string>();
 	const gitSources = new Set<string>();
-	let workfiles = false;
 	let inRepositories = false;
-	const show = (line: string) => write(workfiles ? `  ${line}` : line);
+	const show = write;
 
 	return {
 		get warningCount() {
 			return warnings.size;
 		},
 		line(text) {
-			if (text === "Workfiles") {
-				write(text);
-				workfiles = true;
-				inRepositories = false;
-				stages.clear();
-				gitSources.clear();
-				return;
-			}
-
 			const line = text.trim();
 			// Attribute an update only to a single source in its adjacent fetch output.
 			if (inRepositories) {

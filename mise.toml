@@ -8,7 +8,6 @@ dotfiles.root = "."
 [vars]
 require_tailscale = false
 service_profile = ""
-workfiles = ""
 git_maintenance_repositories = ""
 botlake_ui_enabled = "false"
 claude_enable_notify = false
@@ -62,7 +61,8 @@ BOTLAKE_UI_ENABLED="{{ vars.botlake_ui_enabled }}" \
 mise exec -- "{{ config_root }}/boot/setup.sh"
 '''
 # Only reviewed tasks provide the digest. Raw and cold bootstrap need no Oven runner.
-pre-dotfiles = '{% if env.DOTS_REVIEW is defined %}bun "{{ config_root }}/oven/scripts/setup.ts" check{% endif %}'
+# Call mise-reviewed by path: this hook runs before dotfiles link it onto PATH.
+pre-dotfiles = '{% if env.SETUP_REVIEW is defined %}bun "{{ config_root }}/oven/bin/mise-reviewed.ts" check{% endif %}'
 
 # The cask only links the CLI; first use installs skills unless declined.
 # v0.15.5+ honors this choice across upgrades. SKIP_SETUP only affects curl installs.
@@ -92,16 +92,14 @@ description = "Apply full workstation setup"
 depends = ["install"]
 quiet = true
 raw = true
-env.DOTS_WORKFILES = "{{ vars.workfiles }}"
-run = "bun oven/scripts/setup.ts default"
+run = "bun oven/bin/mise-reviewed.ts bootstrap"
 
 [tasks.update]
 description = "Update repositories and apply full workstation setup"
 depends = ["install"]
 quiet = true
 raw = true
-env.DOTS_WORKFILES = "{{ vars.workfiles }}"
-run = "bun oven/scripts/setup.ts update"
+run = "bun oven/bin/mise-reviewed.ts bootstrap --update"
 
 [tasks.install]
 description = "Install locked repository workspace dependencies"
@@ -121,7 +119,7 @@ set --
 if [ "$MISE_ENV" = work ]; then
   set -- "$HOME/.claude" "$HOME/.claude/skills" "$HOME/.claude/CLAUDE.md"
 fi
-bun oven/scripts/setup.ts link \
+bun oven/bin/mise-reviewed.ts link \
   "$HOME" \
   "$HOME/.config" \
   "$HOME/.pi" \
