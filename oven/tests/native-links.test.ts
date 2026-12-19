@@ -13,6 +13,7 @@ const commandNames = [
 	"git-pipeline--await",
 	"gitlab-pipeline-watcher",
 	"mise-dot-diff",
+	"mise-reviewed",
 	"notif",
 	"prepend-comment",
 	"strip-markdown",

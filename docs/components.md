@@ -26,6 +26,8 @@ After installing locked workspace dependencies, `mise run`, `mise run update` an
 
 Full setup checks the dots diff again just before the dotfiles phase. On Work it also checks Workfiles again before handing off to its bootstrap. If the checkout was missing and cloning it reveals changes, or if a diff changed since review, rerun to see the new diff. `link` checks only its listed dots targets and never runs Workfiles.
 
+Any mise project can use the same review through [`mise-reviewed`](../oven/bin/mise-reviewed.ts), which acts on the project in the current directory and names it after that directory. `mise-reviewed bootstrap [--update] [--skip-dirty]` previews `mise dot diff`, asks once if it differs, then runs `mise bootstrap --yes` with `SETUP_REVIEW` set to the sha256 of the preview. `mise-reviewed link TARGET...` previews those targets, asks once, checks again and runs `mise dot apply --yes`. `mise-reviewed check` fails unless the current preview still matches `SETUP_REVIEW`; a project's `pre-dotfiles` hook calls it. Dots' own tasks share its code but keep their `DOTS_REVIEW` digests and Workfiles handoff.
+
 This is not a transaction. The diff covers what mise renders, not every operation inside a group, other bootstrap phases or later changes to the files. Earlier phases stay applied on failure. Direct `mise bootstrap`, `mise dot apply` and cold installation keep their native behavior.
 
 ### Deployment targets

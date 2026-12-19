@@ -144,6 +144,7 @@ bun oven/scripts/setup.ts link \
   "$HOME/.local/bin/git-pipeline--await" \
   "$HOME/.local/bin/gitlab-pipeline-watcher" \
   "$HOME/.local/bin/mise-dot-diff" \
+  "$HOME/.local/bin/mise-reviewed" \
   "$HOME/.local/bin/notif" \
   "$HOME/.local/bin/prepend-comment" \
   "$HOME/.local/bin/strip-markdown" \
