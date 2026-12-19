@@ -199,7 +199,7 @@ async function previewFile(
 		const desired = await Bun.file(after).text();
 		if (options.pull) {
 			if (!exists) throw new Error(`--pull requires the live target to exist (${entry.target})`);
-			return await pullOverlay({entry, current, desired, options}, runtime);
+			return await pullOverlay({current, desired, options}, runtime);
 		}
 		const normalizedCurrent = normalizeJson(current);
 		const normalizedDesired = normalizeJson(desired);
@@ -228,7 +228,7 @@ async function previewFile(
 }
 
 async function pullOverlay(
-	{entry, current, desired, options}: {entry: Entry; current: string; desired: string; options: Options},
+	{current, desired, options}: {current: string; desired: string; options: Options},
 	runtime: DiffRuntime,
 ) {
 	const live = object(JSON.parse(current), "--pull live JSON");
