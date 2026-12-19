@@ -323,6 +323,77 @@ test("busy and the supervisor gate are neither failures nor receipts", async () 
 	expect(await runs()).toHaveLength(4);
 });
 
+test("the registered repo is the report's repository key; without one, the entry directory's name", async () => {
+	await setStatus(9);
+	await tick();
+	await tick();
+	const flag = (report: string[], name: string) => report[report.indexOf(name) + 1];
+	expect(flag((await reports())[0], "--repo")).toBe(basename(entry));
+
+	// A success ends the streak; the next one reports under the registered key.
+	await setStatus(0);
+	await tick();
+	await register({entry, watch: [watched], report: "test-lake", repo: "renamed-key"});
+	await setStatus(9);
+	await commit(entry);
+	await tick();
+	await tick();
+	expect((await reports()).map((report) => flag(report, "--repo"))).toEqual([basename(entry), "renamed-key"]);
+});
+
+test("the inhibit file skips the tick with its first line as the reason, without reconciling; removing it resumes", async () => {
+	const inhibit = join(home, ".local/state/setup-review/inhibit");
+	await Bun.write(inhibit, "renaming the entry\nsecond line\n");
+	await setStatus(9);
+	for (let i = 0; i < 2; i++) {
+		const skipped = await tick();
+		expect(skipped.code, skipped.output).toBe(0);
+		expect(skipped.output.trim().split("\n")).toEqual([`Inhibited by ${inhibit}: renaming the entry`]);
+	}
+	expect(await runs()).toEqual([]);
+	expect(await reconciled()).toBe(0);
+	expect(await reports()).toEqual([]);
+
+	await rm(inhibit);
+	await setStatus(0);
+	const resumed = await tick();
+	expect(resumed.code, resumed.output).toBe(0);
+	expect(await runs()).toEqual([`${entry} | run | 1 | 1`]);
+	expect(await reconciled()).toBe(1);
+});
+
+test("the registration is read only once the lock is taken, not while another process replaces it", async () => {
+	// The holder replaces the registration under the lock: half-written while it holds it, whole
+	// just before it lets go.
+	await Bun.write(
+		join(home, "replace.sh"),
+		`printf '{"entry":' > .config/setup-review/entry.json; touch held
+while [ ! -e release ]; do sleep 0.02; done
+printf '{"entry": "%s"}' "$NEXT" > .config/setup-review/entry.json
+`,
+	);
+	const holder = Bun.spawn([process.execPath, reviewed, "lock", "--", "sh", "replace.sh"], {
+		cwd: home,
+		env: {...env(), NEXT: watched},
+		stdio: ["ignore", "ignore", "ignore"],
+	});
+	while (!(await Bun.file(join(home, "held")).exists())) await Bun.sleep(20);
+	try {
+		const busy = await tick();
+		expect(busy.code, busy.output).toBe(0);
+		expect(busy.output).toContain(`pid ${holder.pid}`);
+		expect(busy.output).not.toContain("entry.json");
+	} finally {
+		await Bun.write(join(home, "release"), "");
+		await holder.exited;
+	}
+	expect(await runs()).toEqual([]);
+
+	const next = await tick();
+	expect(next.code, next.output).toBe(0);
+	expect(await runs()).toEqual([`${watched} | run | 1 | 1`]);
+});
+
 test("a malformed registration fails the tick and still reconciles", async () => {
 	await register({entry: 3});
 	const {code, output} = await tick();
@@ -330,6 +401,10 @@ test("a malformed registration fails the tick and still reconciles", async () =>
 	expect(output).toContain("entry.json");
 	expect(await runs()).toEqual([]);
 	expect(await reconciled()).toBe(1);
+
+	await register({entry, repo: 3});
+	expect((await tick()).code).toBe(1);
+	expect(await runs()).toEqual([]);
 });
 
 test("without Hub's reconcile command a tick still succeeds", async () => {

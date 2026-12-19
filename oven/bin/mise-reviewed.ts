@@ -41,12 +41,16 @@ lock       Take the host-wide setup lock without waiting, run CMD with
            the holder. With SETUP_REVIEW_LOCK_HELD=1 already set, CMD runs without locking.
 auto       One unattended tick for the registered entry point (default: this checkout;
            register another in ~/.config/setup-review/entry.json as
-           {"entry": DIR, "watch": [DIR...], "report": WORKSPACE}). When the HEAD of the
+           {"entry": DIR, "watch": [DIR...], "report": WORKSPACE, "repo": KEY}, read under
+           the lock). When the HEAD of the
            entry or a watched checkout moved since the last successful run, and the entry's
            main checkout is clean and on its default branch, run
            \`SETUP_REVIEW_UNATTENDED=1 mise run\` there under the lock, logging privately.
            After two consecutive failures, report once to the Botlake workspace (default
-           hub). Then run Hub's reconcile command if that checkout has it.
+           hub) under repository KEY (default: the entry's directory name). Then run Hub's
+           reconcile command if that checkout has it. While
+           \${XDG_STATE_HOME:-~/.local/state}/setup-review/inhibit exists, do nothing but
+           print its first line.
 
 Without a terminal, a non-empty diff stops the run without printing the patch.
 Neither --yes nor CI bypasses review. With SETUP_REVIEW_UNATTENDED=1 a non-empty diff is

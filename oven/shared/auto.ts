@@ -14,6 +14,8 @@ export interface Registration {
 	watch: string[];
 	/** The Botlake workspace that receives failure reports. */
 	report: string;
+	/** The repository key of failure reports. Default: the entry directory's name. */
+	repo: string;
 }
 
 /** HEAD of the entry, then of each watched checkout, in registration order; null when unreadable. */
@@ -49,15 +51,31 @@ export async function readRegistration(defaultEntry: string): Promise<Registrati
 		throw error;
 	});
 	const raw = JSON.parse(text) as Record<string, unknown>;
-	const {entry = defaultEntry, watch = [], report = "hub"} = raw ?? {};
+	const {entry = defaultEntry, watch = [], report = "hub", repo} = raw ?? {};
 	if (
 		typeof entry !== "string" ||
 		typeof report !== "string" ||
+		(repo !== undefined && typeof repo !== "string") ||
 		!Array.isArray(watch) ||
 		!watch.every((dir) => typeof dir === "string")
 	)
-		throw new Error(`${file}: expected {"entry": DIR, "watch": [DIR...], "report": WORKSPACE}`);
-	return {entry: expand(entry), watch: watch.map(expand), report};
+		throw new Error(`${file}: expected {"entry": DIR, "watch": [DIR...], "report": WORKSPACE, "repo": KEY}`);
+	return {entry: expand(entry), watch: watch.map(expand), report, repo: repo ?? basename(expand(entry))};
+}
+
+/**
+ * The first line of the maintenance inhibit file, when it exists. While it does, `auto` neither
+ * converges nor reconciles; an operator holds it across work a tick must not see half done.
+ */
+async function inhibition() {
+	const state = process.env.XDG_STATE_HOME || join(home(), ".local/state");
+	const file = join(state, "setup-review", "inhibit");
+	const text = await readFile(file, "utf8").catch((error) => {
+		if (error.code === "ENOENT") return undefined;
+		throw error;
+	});
+	if (text === undefined) return undefined;
+	return {file, reason: text.split("\n", 1)[0].trim() || "no reason given"};
 }
 
 async function git(dir: string, args: string[]) {
@@ -174,7 +192,7 @@ async function reconcile() {
 }
 
 /** The tick, holding the lock: converge if the inputs moved, then deliver any pending report. */
-async function tick({entry, watch, report}: Registration) {
+async function tick({entry, watch, report, repo}: Registration) {
 	const dir = await stateDir("auto");
 	const key = `${basename(entry)}-${digest(entry).slice(0, 8)}`;
 	const file = join(dir, `${key}.json`);
@@ -214,7 +232,7 @@ async function tick({entry, watch, report}: Registration) {
 			state.reported = true;
 			state.pending = {
 				workspace: report,
-				repo: basename(entry),
+				repo,
 				title: `setup-auto on ${host}: converging ${entry} failed ${state.failures} times in a row`,
 				description: `Exit status: ${status}\nLog: ${log ?? "none (failed before mise ran)"}`,
 			};
@@ -230,16 +248,25 @@ async function tick({entry, watch, report}: Registration) {
 
 /**
  * `mise-reviewed auto`. Busy and the supervisor gate are not failures. Hub's reconcile runs on
- * every tick, whether or not a converge ran or the lock was free.
+ * every tick, whether or not a converge ran or the lock was free, unless the tick is inhibited.
+ * The registration is read only once the lock is held, so a tick never acts on one being replaced.
  */
 export async function auto(defaultEntry: string) {
-	let status: number;
+	// Checked before the lock, so an inhibited tick does not reconcile even when busy, and again
+	// under it, so an inhibit written between the two checks still holds.
+	let inhibited = await inhibition();
+	let status = 0;
 	try {
-		const registration = await readRegistration(defaultEntry);
-		status = await withLock(`mise-reviewed auto for ${registration.entry}`, () => tick(registration));
-		if (status === BUSY) status = 0;
+		if (!inhibited) {
+			status = await withLock("mise-reviewed auto", async () => {
+				inhibited = await inhibition();
+				return inhibited ? 0 : tick(await readRegistration(defaultEntry));
+			});
+			if (status === BUSY) status = 0;
+		}
 	} finally {
-		await reconcile();
+		if (inhibited) console.log(`Inhibited by ${inhibited.file}: ${inhibited.reason}`);
+		else await reconcile();
 	}
 	return status;
 }
