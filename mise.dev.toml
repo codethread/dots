@@ -1,29 +1,11 @@
 [vars]
 require_tailscale = true
 service_profile = "dev"
-git_maintenance_repositories = "~/dev/projects/notes/vault"
 
 [bootstrap.packages]
 "brew:dos2unix" = { os = "macos" }
 "brew:podman" = { os = "macos" }
 "brew:podman-compose" = { os = "macos" }
-
-# Tailscale persists this tailnet-only route; no second proxy daemon is needed.
-[bootstrap.hooks]
-final = '''
-set -eu
-/usr/local/bin/tailscale serve --bg --https 443 --set-path / --yes http://127.0.0.1:4174
-mise run rako:deploy
-'''
-
-[tasks."rako:deploy"]
-description = "Build and (re)start Rako Rooms on the LAN and tailnet"
-dir = "{{ env.HOME }}/dev/projects/rako-dev"
-run = '''
-set -eu
-mise trust ./mise.toml
-mise run rooms:deploy
-'''
 
 # Configure Apple's SSH server; Remote Login stays manual in System Settings.
 [bootstrap.files."/etc/ssh/sshd_config.d/090-dots.conf"]
@@ -37,53 +19,3 @@ KbdInteractiveAuthentication no
 PermitRootLogin no
 AllowUsers ct
 '''
-
-[bootstrap.directories."~/.local/state/com.codethread.backup-notes"]
-
-[bootstrap.macos.launchd.agents.backup-notes]
-program = "/bin/bash"
-args = [
-  "-c",
-  '''
-set -Eeuo pipefail
-
-sentinel="$HOME/.local/state/com.codethread.backup-notes/failure-notified"
-
-notify_failure() {
-  local exit_code="$?"
-  trap - ERR
-
-  if [ ! -e "$sentinel" ]; then
-    {
-      echo "backup-notes failed with exit code $exit_code."
-      echo
-      echo "Repository: $HOME/dev/projects/notes/vault"
-      echo
-      /usr/bin/git -C "$HOME/dev/projects/notes/vault" status --short --branch || true
-    } | "$HOME/.local/bin/cc-notify" "Notes git backup failed" || true
-    : > "$sentinel"
-  fi
-
-  exit "$exit_code"
-}
-
-trap notify_failure ERR
-
-cd "$HOME/dev/projects/notes/vault"
-
-/usr/bin/git add -A
-if ! /usr/bin/git diff --cached --quiet; then
-  /usr/bin/git commit -m "auto: $(/bin/date -u +%Y-%m-%dT%H:%M:%SZ)"
-fi
-
-/usr/bin/git pull --rebase
-/usr/bin/git push
-
-/bin/rm -f "$sentinel"
-''',
-]
-run_at_load = true
-start_interval = 900
-environment = { HOME = "{{ env.HOME }}", PATH = "/usr/bin:/bin:/usr/sbin:/sbin" }
-stdout_path = "~/.local/state/com.codethread.backup-notes/std.log"
-stderr_path = "~/.local/state/com.codethread.backup-notes/std.log"

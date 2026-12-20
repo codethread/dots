@@ -64,12 +64,6 @@ git -C "$DOTFILES" config core.hooksPath .githooks
   mise exec -- bun install --frozen-lockfile
 )
 
-if [ "$BOTLAKE_UI_ENABLED" = true ]; then
-  (
-    cd "$HOME/dev/projects/botlake-ui"
-    mise run bootstrap
-  )
-fi
 # Registration persists across logins without starting/restarting any daemon.
 ( cd "$DOTFILES" && mise daemons register )
 
@@ -83,15 +77,3 @@ for cmd in bash git fswatch greadlink; do
 done
 [ -f "$HOME/dev/vendor/gitwatch/gitwatch.sh" ]
 
-if [ -n "$GIT_MAINTENANCE_REPOSITORIES" ]; then
-  (
-    cd "$HOME/dev/projects/cc-notify"
-    bun install --frozen-lockfile
-    # Link the CLI into ~/.local/bin before dependent LaunchAgents load.
-    make link-bin
-    # Warn without blocking other services; cc-notify owns runtime validation.
-    bun -e 'const missing = ["PUSHOVER_CC_KEY", "PUSHOVER_DEV_KEY"].filter(key => !process.env[key]);
-      if (missing.length) console.error(`WARN: cc-notify is missing ${missing.join(", ")}. Notifications will not work until configured in ~/dev/projects/cc-notify/.env. Bootstrap will continue; inspect ~/.local/state/com.codethread.cc-notify/std.log after startup.`);'
-  )
-  "$DOTFILES/home/.local/bin/git-maintenance" register
-fi

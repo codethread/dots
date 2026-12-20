@@ -75,9 +75,7 @@ esac`,
 			PATH: `${bin}:/usr/bin:/bin`,
 			DOTFILES: dots,
 			BOTLAKE_PROFILE: bootstrapProfile,
-			GIT_MAINTENANCE_REPOSITORIES: "",
 			SYNCENGINE_PATH: `${bin}:/usr/bin:/bin`,
-			BOTLAKE_UI_ENABLED: "false",
 		};
 		if (inherited !== undefined) env.MISE_ENV = inherited;
 		if (provisionFails) env.PROVISION_FAILS = "1";

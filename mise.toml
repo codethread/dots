@@ -8,8 +8,6 @@ dotfiles.root = "."
 [vars]
 require_tailscale = false
 service_profile = ""
-git_maintenance_repositories = ""
-botlake_ui_enabled = "false"
 claude_enable_notify = false
 syncengine_watch_rako = "false"
 syncengine_path = "{{ env.HOME }}/.local/bin:/opt/homebrew/opt/coreutils/libexec/gnubin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -55,9 +53,7 @@ HOMEBREW_NO_INSTALL_UPGRADE=1 /opt/homebrew/bin/brew install codethread/botlake/
 post-repos = '''
 BOTLAKE_PROFILE="{{ vars.service_profile }}" \
 DOTFILES="{{ config_root }}" \
-GIT_MAINTENANCE_REPOSITORIES="{{ vars.git_maintenance_repositories }}" \
 SYNCENGINE_PATH="{{ vars.syncengine_path }}" \
-BOTLAKE_UI_ENABLED="{{ vars.botlake_ui_enabled }}" \
 mise exec -- "{{ config_root }}/boot/setup.sh"
 '''
 # Only reviewed tasks provide the digest. Raw and cold bootstrap need no Oven runner.

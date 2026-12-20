@@ -35,19 +35,11 @@ test("a one-shot login daemon starts the Hub lake after the supervisor on every 
 	});
 });
 
-test("the dev dashboard starts and selects Hub; no other profile declares one", async () => {
-	const workspace = '"$HOME/dev/projects/hub"';
-	const source = await Bun.file(new URL(".mise/conf.d/botlake-ui.dev.toml", root)).text();
-	const {daemons} = Bun.TOML.parse(source) as {daemons: Record<string, {init: string; run: string}>};
-	expect(daemons["botlake-ui"]?.init).toBe(`MISE_ENV=dev ${botlake} lake start --workspace ${workspace}`);
-	expect(daemons["botlake-ui"]?.run).toContain('PATH="/opt/homebrew/opt/botlake/bin:');
-	expect(daemons["botlake-ui"]?.run).toEndWith(
-		`bun run start --workspace ${workspace} --host 127.0.0.1 --port 4174`,
-	);
+test("Dots declares no dashboard; Hub owns it on dev", async () => {
 	const fragments = await Array.fromAsync(
 		new Bun.Glob("botlake-ui.*.toml").scan(new URL(".mise/conf.d", root).pathname),
 	);
-	expect(fragments).toEqual(["botlake-ui.dev.toml"]);
+	expect(fragments).toEqual([]);
 });
 
 const profiles = [

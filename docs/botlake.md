@@ -57,11 +57,10 @@ MISE_ENV=dev "$botlake" lake start --workspace "$hub"
 "$botlake" lake info --workspace "$hub"
 ```
 
-Check the Hub snapshot before replacing the UI. Starting an already active lake does not replace its captured environment; if Hub wasn't started with `MISE_ENV=dev`, arrange a separate authorized Hub-only stop and dev start. The next two commands stop only the UI, then register **all** daemons in the dev dots project and start only the UI and any unmet dependencies. Use the durable checkout and preinstalled mise tools. Do not use `mise daemons restart botlake-ui`: Pitchfork restart also restarts its dependencies, including the Botlake supervisor.
+Check the Hub snapshot before replacing the UI. Starting an already active lake does not replace its captured environment; if Hub wasn't started with `MISE_ENV=dev`, arrange a separate authorized Hub-only stop and dev start. Hub declares the dev dashboard (`mise.dev.toml` in Hub), with no Pitchfork dependency on the supervisor, so restarting it never restarts the supervisor. Run these from `~/dev/projects/hub`:
 
 ```bash
-mise -E dev daemons stop botlake-ui
-mise -E dev daemons start botlake-ui
+mise -E dev daemons restart botlake-ui
 test "$("$botlake" status | jq -er '.pid | numbers')" = "$before"
 curl -fsS http://127.0.0.1:4174/api/health |
   jq -e --arg workspace "$hub" '.ok == true and .workspace == $workspace'
@@ -86,7 +85,7 @@ botlake=/opt/homebrew/opt/botlake/bin/botlake
 lakes="$("$botlake" lake list)"
 printf '%s\n' "$lakes" | jq -r '.[].path'
 brew upgrade codethread/botlake/botlake
-mise -E dev daemons restart botlake-supervisor botlake-ui
+mise -E dev daemons restart botlake-supervisor
 MISE_ENV=dev "$botlake" lake start --workspace "$HOME/dev/projects/hub"
 "$botlake" --version
 "${botlake%/*}/bl" --version
@@ -97,10 +96,10 @@ Verify that both `cli_version` values and the running `botlakeVersion` match the
 
 For a restart without an upgrade, omit the `brew upgrade` line. On work and personal, restart only `botlake-supervisor` with `mise -E PROFILE daemons restart botlake-supervisor`; on work the work layer restarts its own dashboard. Then run `./boot/start-botlake.sh --lake-only` to start Hub. This does not restore terminated agent sessions or other processes. Start any intentionally active isolated lake separately only after verifying its current owner and configuration. Do not replay the saved list: it may contain retired personal lakes.
 
-On dev, restart both daemons in the **same invocation** as above. Pitchfork's `restart` also restarts dependencies: restarting `botlake-ui` separately after restoring lakes would replace the supervisor again and clear those lakes. Check the UI without another restart:
+On dev, then restart the dashboard from Hub, `cd ~/dev/projects/hub && mise -E dev daemons restart botlake-ui`; its init starts the Hub lake again. It has no dependency on the supervisor, so this restarts only the dashboard. Check the UI:
 
 ```sh
 curl --fail http://127.0.0.1:4174/api/health
 ```
 
-Use `mise daemons logs botlake-supervisor` (or `botlake-ui`) for service diagnostics. `brew services restart` is not the restart command for this setup.
+Use `mise daemons logs botlake-supervisor` (or `botlake-ui`, from Hub) for service diagnostics. `brew services restart` is not the restart command for this setup.
