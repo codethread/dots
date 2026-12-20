@@ -28,7 +28,7 @@ For the work repository, make the same calls against its own lake.
 
 A request to change something in `dots` covers fixing, verifying, landing and rolling out that change on this machine unless the user says hold. Pass that scope and any hold to the agent. A request to inspect or advise grants no rollout.
 
-Rollout is automatic. Land the change on main and every host applies it by itself within about ten minutes: the `setup-auto` timer runs `mise-reviewed auto`, which converges from the host's entry point (the work repository on a work device, Dots elsewhere) when the `HEAD` of a watched checkout moves. Confirm it arrived by the saved diff in `~/.local/state/setup-review/` and the receipt under its `auto/` directory.
+Rollout is automatic. Land the change on main and every host applies it by itself within about ten minutes: the `setup-auto` timer runs `mise-reviewed auto`, which converges from the host's entry point (Hub on dev, the work repository on a work device, Dots on the laptop; `~/.config/setup-review/entry.json` names it when it is not Dots) when the `HEAD` of a watched checkout moves. Confirm it arrived by the saved diff in `~/.local/state/setup-review/` and the receipt under its `auto/` directory.
 
 Converge by hand only when the result is needed at once, from the host's entry point:
 
