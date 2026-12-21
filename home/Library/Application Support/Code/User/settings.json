@@ -542,4 +542,5 @@
   "obsidian-md-vsc.defaultVaultPath": "/Users/ct/dev/projects/notes/vault",
   "obsidian-md-vsc.defaultNote": "Home",
   "scm.repositories.selectionMode": "single",
+  "chat.disableAIFeatures": true,
 }
