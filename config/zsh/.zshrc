@@ -146,6 +146,9 @@ eval "$(mise completion zsh)"
 #: }}}
 #: plugins {{{
 
+# Temporary homes can inherit both ZDOTDIR and XDG_CACHE_HOME. Key the generated
+# loader by HOME so one home's absolute plugin paths never replace another's.
+zstyle ':antidote:static' file "$XDG_CACHE_HOME/zsh/antidote${HOME}/plugins.zsh"
 antidote load
 
 #: }}}
