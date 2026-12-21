@@ -37,8 +37,6 @@
 
   "containers.containerClient": "com.microsoft.visualstudio.containers.docker",
   "containers.orchestratorClient": "com.microsoft.visualstudio.orchestrators.dockercompose",
-
-  "explorer.autoReveal": false,
   "explorer.confirmDelete": false,
   "explorer.confirmDragAndDrop": false,
   "explorer.openEditors.visible": 1,
@@ -543,4 +541,5 @@
   "obsidian-md-vsc.defaultVault": "vault",
   "obsidian-md-vsc.defaultVaultPath": "/Users/ct/dev/projects/notes/vault",
   "obsidian-md-vsc.defaultNote": "Home",
+  "scm.repositories.selectionMode": "single",
 }
