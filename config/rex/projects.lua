@@ -19,7 +19,7 @@ local search = {
 		"~/.local/share/nvim/lazy/*",
 		"~/.local/share/nvim/mason/packages/*",
 	},
-	vsc = { "~/dev" },
+	vsc = { "~/dev", "~/pb" },
 }
 
 function M.exec(argv, opts)
